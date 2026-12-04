@@ -446,7 +446,8 @@ html, body {
     font-family: var(--font-cond);
     font-size: 0.75rem;
     font-weight: 800;
-    color: var(--primary);
+    color: inherit;
+    align-self: flex-start;
     text-transform: uppercase;
     letter-spacing: 0.5px;
 }
@@ -3904,8 +3905,8 @@ html[data-theme="sunlight"] .pkm-fab-gps { color: #000; }
 .pkm-res-idle { font-size: .9rem; color: var(--pk-t2); text-align: center; }
 .pkm-res-top { display: flex; align-items: center; gap: 12px; min-width: 0; }
 .pkm-res-road {
-    flex-shrink: 0; padding: 4px 10px; border-radius: 6px; border: 2px solid #fff; outline: 1.5px solid #c60c30;
-    background: #c60c30; color: #fff; font-family: var(--font-cond); font-weight: 800; font-size: 1.15rem; letter-spacing: .5px; line-height: 1.1;
+    flex-shrink: 0; padding: 4px 10px; border-radius: 6px; border: 2px solid #fff; outline: 1.5px solid var(--pc, #9aa0a6);
+    background: var(--pc, #f8fafc); color: var(--pf, #111827); font-family: var(--font-cond); font-weight: 800; font-size: 1.15rem; letter-spacing: .5px; line-height: 1.1;
 }
 .pkm-res-pk {
     font-family: var(--font-cond); font-weight: 800; font-size: 2.3rem; line-height: 1; color: var(--pk-t);
@@ -3943,37 +3944,15 @@ html[data-theme="dark"] .pkm-ra-btn { color: #f8a5b5; }
 }
 .pkm-res-card.ok, .pkm-res-card.warn { padding-top: 18px; }
 .pkm-res-card.ok .pkm-res-top { padding-right: 44px; }
-.pkm-res-zdot { display: none; width: 12px; height: 12px; border-radius: 50%; flex-shrink: 0; margin-left: 2px; }
-.pkm-res-zdot.urban { background: #c60c30; } .pkm-res-zdot.rural { background: #1e8e3e; }
-.pkm-res-zdot.unknown { background: #f29900; } .pkm-res-zdot.loading { background: var(--pk-t2); animation: pkViu 1s ease-in-out infinite; }
 .pkm-res-card.plegat { padding: 14px 16px 12px; cursor: pointer; }
 .pkm-res-card.plegat .pkm-res-plega { top: 50%; margin-top: -22px; }
 .pkm-res-card.plegat .pkm-res-plega svg { transform: rotate(180deg); }
-.pkm-res-card.plegat .pkm-res-meta, .pkm-res-card.plegat .pkm-muc-badge,
+.pkm-res-card.plegat .pkm-res-meta,
 .pkm-res-card.plegat .pkm-res-actions, .pkm-res-card.plegat .pkm-res-warn-sub { display: none !important; }
 .pkm-res-card.plegat .pkm-res-pk { font-size: 1.9rem; }
 .pkm-res-card.plegat .pkm-res-road { font-size: 1rem; }
-.pkm-res-card.plegat .pkm-res-zdot:not(.amagat) { display: inline-block; }
 .pkm-res-card.plegat .pkm-res-warn { padding-right: 44px; }
 
-/* Zona urbana (MUC) */
-.pkm-muc-badge {
-    display: inline-flex; align-items: center; gap: 6px; margin-top: 8px; padding: 4px 10px; border-radius: 12px;
-    font-size: .82rem; font-weight: 700;
-}
-.pkm-muc-badge small { font-weight: 500; opacity: .85; }
-.pkm-muc-badge .pkm-muc-dot { width: 8px; height: 8px; border-radius: 50%; flex-shrink: 0; }
-.pkm-muc-badge.loading { background: var(--pk-s2); color: var(--pk-t2); }
-.pkm-muc-badge.loading .pkm-muc-dot { background: currentColor; animation: pkViu 1s ease-in-out infinite; }
-.pkm-muc-badge.urban   { background: #fce8ea; color: #a50e2d; }
-.pkm-muc-badge.urban .pkm-muc-dot { background: #c60c30; }
-.pkm-muc-badge.rural   { background: #e6f4ea; color: #137333; }
-.pkm-muc-badge.rural .pkm-muc-dot { background: #1e8e3e; }
-.pkm-muc-badge.unknown { background: #fef7e0; color: #8a5300; }
-.pkm-muc-badge.unknown .pkm-muc-dot { background: #f29900; }
-html[data-theme="dark"] .pkm-muc-badge.urban   { background: #3b0d18; color: #fda4af; }
-html[data-theme="dark"] .pkm-muc-badge.rural   { background: #0d2b1a; color: #86efac; }
-html[data-theme="dark"] .pkm-muc-badge.unknown { background: #3a2606; color: #fcd34d; }
 
 /* Panells d'eina */
 .pkm-pan-cap { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin: -4px -8px 10px 0; }
@@ -4494,7 +4473,7 @@ html[data-theme="dark"] .pkm-muc-badge.unknown { background: #3a2606; color: #fc
 .pk-multi-main { flex-direction: column; align-items: stretch; gap: 12px; }
 .pk-res-top { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; }
 .pk-res-top .pk-result-road {
-    background: var(--pc, var(--primary)); color: var(--pf, #fff);
+    background: var(--pc, #f8fafc); color: var(--pf, #111827);
     border-radius: 4px; padding: 2px 10px; min-width: 0;
     font-size: 1.05rem; line-height: 1.35;
     box-shadow: inset 0 0 0 1.5px rgba(255,255,255,0.75);
@@ -5470,6 +5449,8 @@ html.sp-vist #splashScreen { display: none !important; }
 .pin-carr { flex-shrink: 0; min-width: 58px; min-height: var(--touch); padding: 0 8px; border-radius: 8px; border: 0; cursor: pointer;
     background: var(--ink); color: #fff; font-family: var(--font-cond); font-weight: 800; font-size: 1rem; }
 .pin-carr.pend { background: var(--warning-lt); color: var(--warning); }
+.pin-carr[style*="--pc"] { background: var(--pc); color: var(--pf); }
+.pk-chip-road[style*="--pc"] { background: var(--pc); color: var(--pf); padding: 1px 6px; border-radius: 3px; }
 .pin-dades { flex: 1; min-width: 0; }
 .pin-pk { font-family: var(--font-cond); font-weight: 800; font-size: 1.3rem; color: var(--dark); line-height: 1.1; }
 .pin-meta { font-size: .78rem; color: var(--text-muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
@@ -7161,12 +7142,10 @@ window.DC_INSTAL_NOVA = (function () { try { return localStorage.length === 0; }
                     <div class="pkm-res-top">
                       <span class="pkm-res-road" id="pkmResRoad">—</span>
                       <span class="pkm-res-pk" id="pkmResPK">—</span>
-                      <i class="pkm-res-zdot" id="pkmResZDot" aria-hidden="true"></i>
                     </div>
                     <div class="pkm-res-meta">
                       <span class="pkm-res-coords" id="pkmResCoords"></span>
                     </div>
-                    <div class="pkm-muc-badge" id="pkmResZonaUrbana" style="display:none;"></div>
                   </div>
                   <div id="pkmResWarn" style="display:none;">
                     <div class="pkm-res-warn">Fora de carretera</div>
@@ -12720,7 +12699,7 @@ function obrirEditorFotoDirecta(imgData) {
             row.innerHTML = resultats.map((r, i) => {
                 const msStr = String(r.m).padStart(3, '0');
                 return `<button class="pk-chip${i === 0 ? ' selected' : ''}" onclick="fdSeleccionarChip(${i})" data-chip="${i}">
-                    <span class="pk-chip-road">${r.carretera}</span>
+                    <span class="pk-chip-road"${typeof pdEstilPlaca === 'function' ? pdEstilPlaca(r.carretera) : ''}>${r.carretera}</span>
                     <span class="pk-chip-pk">PK ${r.km}+${msStr}</span>
                 </button>`;
             }).join('');
@@ -15490,7 +15469,7 @@ function autopkMostrarChips(resultats) {
     row.innerHTML = resultats.map((r, i) => {
         const msStr = String(r.m).padStart(3, '0');
         return `<button class="pk-chip${i === 0 ? ' selected' : ''}" onclick="autopkSeleccionarChip(${i})" data-chip="${i}">
-            <span class="pk-chip-road">${r.carretera}</span>
+            <span class="pk-chip-road"${typeof pdEstilPlaca === 'function' ? pdEstilPlaca(r.carretera) : ''}>${r.carretera}</span>
             <span class="pk-chip-pk">PK ${r.km}+${msStr}</span>
         </button>`;
     }).join('');
@@ -15941,33 +15920,6 @@ async function pkmConsultarMUC(lat, lon) {
     }
 }
 
-/** Mostra/actualitza el badge de zona urbana a la targeta de resultat */
-async function pkmActualizarBadgeMUC(lat, lon) {
-    const badge = document.getElementById('pkmResZonaUrbana');
-    if (!badge) return;
-    badge.style.display = 'inline-flex';
-    badge.className = 'pkm-muc-badge loading';
-    badge.innerHTML = '<span class="pkm-muc-dot"></span> Consultant MUC…';
-
-    const res = await pkmConsultarMUC(lat, lon);
-
-    // Si l'usuari ja ha mogut el pin a un altre punt mentre esperàvem, no pintis resultat vell
-    if (!pkmUltimResultat || pkmUltimResultat.lat !== lat || pkmUltimResultat.lon !== lon) return;
-
-    if (res === null) {
-        badge.className = 'pkm-muc-badge unknown';
-        badge.innerHTML = '<span class="pkm-muc-dot"></span> MUC no disponible (sense connexió)';
-        return;
-    }
-    if (res.urbano) {
-        badge.className = 'pkm-muc-badge urban';
-        badge.innerHTML = `<span class="pkm-muc-dot"></span> Zona urbana <small>(${res.label})</small>`;
-    } else {
-        badge.className = 'pkm-muc-badge rural';
-        badge.innerHTML = `<span class="pkm-muc-dot"></span> Fora de nucli urbà <small>(${res.label})</small>`;
-    }
-}
-
 /** Activa/desactiva la capa visual (sombreado) del MUC sobre el mapa */
 function pkmToggleMucLayer() {
     if (!pkmMap) return;
@@ -16142,9 +16094,9 @@ function pkmMostrarOK(lat, lon, res) {
     document.getElementById('pkmResActions').style.display = 'flex';
     pkmResEstat('ok');
     document.getElementById('pkmResRoad').textContent = res.carretera;
+    if (typeof pdAplicaColor === 'function') pdAplicaColor(document.getElementById('pkmResRoad'), res.carretera);
     document.getElementById('pkmResPK').innerHTML = `${res.km}<span class="sp">+</span>${mStr}`;
     document.getElementById('pkmResCoords').textContent = `${lat.toFixed(6)}, ${lon.toFixed(6)}`;
-    pkmActualizarBadgeMUC(lat, lon);
 }
 function pkmMostrarFora(res) {
     pkmUltimResultat = null;
@@ -16154,8 +16106,6 @@ function pkmMostrarFora(res) {
     document.getElementById('pkmResActions').style.display = 'none';
     pkmResEstat('warn');
     document.getElementById('pkmResWarnSub').textContent = 'Punt fora de la xarxa de carreteres.' + (res ? ` Carretera més propera: ${res.carretera}.` : '');
-    const badge = document.getElementById('pkmResZonaUrbana');
-    if (badge) badge.style.display = 'none';
 }
 function pkmMostrarIdle() {
     pkmUltimResultat = null;
@@ -16164,8 +16114,6 @@ function pkmMostrarIdle() {
     document.getElementById('pkmResWarn').style.display = 'none';
     document.getElementById('pkmResActions').style.display = 'none';
     pkmResEstat('');
-    const badge = document.getElementById('pkmResZonaUrbana');
-    if (badge) badge.style.display = 'none';
 }
 function pkmActualizarCoords(lat, lng) {
     document.getElementById('pkmResCoords').textContent = `${lat.toFixed(6)}, ${lng.toFixed(6)}`;
@@ -16489,7 +16437,7 @@ function pkmSyncPeek() {
 }
 /* ── Targeta plegable ──
    Es plega/desplega amb la fletxa, tocant-la (plegada) o lliscant cap avall/amunt.
-   Plegada mostra carretera + PK i un punt de color de la zona urbana. Es recorda. */
+   Plegada mostra carretera + PK. Es recorda. */
 function pkmResEstat(estat) {
     const c = document.getElementById('pkmResCard'); if (!c) return;
     c.classList.remove('ok', 'warn'); if (estat) c.classList.add(estat);
@@ -16522,17 +16470,6 @@ function pkmPlegaInit() {
     c.addEventListener('pointermove', e => { if (e.pointerType !== 'touch') mou(e.clientY); });
     c.addEventListener('pointerup', e => { if (e.pointerType !== 'touch') fi(e.target); });
     c.addEventListener('pointercancel', e => { if (e.pointerType !== 'touch') y0 = null; });
-    // El punt de color segueix l'estat de la zona urbana (MUC)
-    const badge = document.getElementById('pkmResZonaUrbana'), dot = document.getElementById('pkmResZDot');
-    if (badge && dot) {
-        const sync = () => {
-            const k = ['urban', 'rural', 'unknown', 'loading'].find(x => badge.classList.contains(x)) || '';
-            dot.className = 'pkm-res-zdot ' + k + (badge.style.display === 'none' || !k ? ' amagat' : '');
-            dot.title = badge.textContent.trim();
-        };
-        new MutationObserver(sync).observe(badge, { attributes: true, childList: true, subtree: true });
-        sync();
-    }
 }
 function pkmTancarSheet() { if (['capes', 'pk', 'xy'].includes(pkmPanellObert)) pkmPanell(null); }
 
@@ -17567,7 +17504,16 @@ function pdColors() {
     catch (e) { return {}; }
 }
 function pdDesaColors(o) { try { localStorage.setItem(PD_KEY_COL, JSON.stringify(o)); } catch (e) {} }
-/** Color d'una carretera de la llista pròpia (compara sense majúscules ni espais) o null */
+/** Color de la placa d'una carretera (compara sense majúscules ni espais) o null.
+    Primer el que l'usuari hagi triat a «Les meves carreteres»; si no, el color segur per prefix:
+    A- / AP- (autopistes i autovies) blau · C- (xarxa bàsica) vermell · LV- verd.
+    La resta es queda sense color (placa neutra) fins que se'n sàpiga el color real. */
+function pdColorPerDefecte(clau) {
+    if (/^(AP|A)-/.test(clau)) return 'blau';
+    if (/^C-/.test(clau)) return 'vermell';
+    if (/^LV-/.test(clau)) return 'verd';
+    return null;
+}
 function pdColorDe(carretera) {
     if (!carretera) return null;
     const clau = String(carretera).toUpperCase().replace(/\s+/g, '');
@@ -17575,7 +17521,8 @@ function pdColorDe(carretera) {
     for (const [c, k] of Object.entries(cols)) {
         if (c.toUpperCase() === clau && PD_COLORS[k]) return { k, bg: PD_COLORS[k][0], fg: PD_COLORS[k][1] };
     }
-    return null;
+    const k = pdColorPerDefecte(clau);
+    return k ? { k, bg: PD_COLORS[k][0], fg: PD_COLORS[k][1], perDefecte: true } : null;
 }
 function pdEstilPlaca(c) {
     const col = pdColorDe(c);
@@ -20169,7 +20116,7 @@ function pinsPinta() {
     c.querySelector('.pins-n').textContent = a.length + (a.length === 1 ? ' pendent de completar' : ' pendents de completar');
     c.querySelector('.pins-llista').innerHTML = a.map(p => `
         <div class="pin-row">
-            <button class="pin-carr${p.carr ? '' : ' pend'}" onclick="dcPinCarr('${p.id}')" aria-label="${p.carr ? 'Carretera ' + esc(p.carr) + (p.alt && p.alt.length ? '. Toca per canviar-la' : '') : 'Tornar a calcular el PK'}">${p.carr ? esc(p.carr) + (p.alt && p.alt.length ? ' ⇄' : '') : '↻'}</button>
+            <button class="pin-carr${p.carr ? '' : ' pend'}"${p.carr && typeof pdEstilPlaca === 'function' ? pdEstilPlaca(p.carr) : ''} onclick="dcPinCarr('${p.id}')" aria-label="${p.carr ? 'Carretera ' + esc(p.carr) + (p.alt && p.alt.length ? '. Toca per canviar-la' : '') : 'Tornar a calcular el PK'}">${p.carr ? esc(p.carr) + (p.alt && p.alt.length ? ' ⇄' : '') : '↻'}</button>
             <div class="pin-dades">
                 <div class="pin-pk">${p.carr ? 'PK ' + fmtPK(p.km, p.m) : 'PK pendent'}</div>
                 <div class="pin-meta">${fmtHora(p.ts, true)}${fmtData(p.ts) !== fmtData(Date.now()) ? ' · ' + fmtData(p.ts) : ''} · ±${Math.round(p.acc)} m</div>
