@@ -3928,6 +3928,34 @@ html[data-theme="dark"] .pkm-ra-btn { color: #f8a5b5; }
 .pkm-ra-btn svg { width: 18px; height: 18px; fill: currentColor; flex-shrink: 0; }
 .pkm-ra-btn:active { background: var(--pk-s2); }
 
+/* Targeta plegable: plegada només queda la carretera i el PK */
+.pkm-res-card { position: relative; touch-action: none; }
+.pkm-res-plega {
+    display: none; position: absolute; top: 8px; right: 8px; width: 44px; height: 44px; border-radius: 50%;
+    border: 0; background: none; color: var(--pk-t2); cursor: pointer; align-items: center; justify-content: center;
+}
+.pkm-res-plega svg { width: 26px; height: 26px; fill: currentColor; transition: transform .2s; }
+.pkm-res-plega:active { background: var(--pk-s2); }
+.pkm-res-card.ok .pkm-res-plega, .pkm-res-card.warn .pkm-res-plega { display: flex; }
+.pkm-res-card.ok::before, .pkm-res-card.warn::before {        /* nansa per arrossegar */
+    content: ''; position: absolute; top: 6px; left: 50%; width: 36px; height: 4px; margin-left: -18px;
+    border-radius: 2px; background: var(--pk-b);
+}
+.pkm-res-card.ok, .pkm-res-card.warn { padding-top: 18px; }
+.pkm-res-card.ok .pkm-res-top { padding-right: 44px; }
+.pkm-res-zdot { display: none; width: 12px; height: 12px; border-radius: 50%; flex-shrink: 0; margin-left: 2px; }
+.pkm-res-zdot.urban { background: #c60c30; } .pkm-res-zdot.rural { background: #1e8e3e; }
+.pkm-res-zdot.unknown { background: #f29900; } .pkm-res-zdot.loading { background: var(--pk-t2); animation: pkViu 1s ease-in-out infinite; }
+.pkm-res-card.plegat { padding: 14px 16px 12px; cursor: pointer; }
+.pkm-res-card.plegat .pkm-res-plega { top: 50%; margin-top: -22px; }
+.pkm-res-card.plegat .pkm-res-plega svg { transform: rotate(180deg); }
+.pkm-res-card.plegat .pkm-res-meta, .pkm-res-card.plegat .pkm-muc-badge,
+.pkm-res-card.plegat .pkm-res-actions, .pkm-res-card.plegat .pkm-res-warn-sub { display: none !important; }
+.pkm-res-card.plegat .pkm-res-pk { font-size: 1.9rem; }
+.pkm-res-card.plegat .pkm-res-road { font-size: 1rem; }
+.pkm-res-card.plegat .pkm-res-zdot:not(.amagat) { display: inline-block; }
+.pkm-res-card.plegat .pkm-res-warn { padding-right: 44px; }
+
 /* Zona urbana (MUC) */
 .pkm-muc-badge {
     display: inline-flex; align-items: center; gap: 6px; margin-top: 8px; padding: 4px 10px; border-radius: 12px;
@@ -7125,11 +7153,15 @@ window.DC_INSTAL_NOVA = (function () { try { return localStorage.length === 0; }
 
                 <!-- Resultat del PK -->
                 <div class="pkm-card pkm-res-card" id="pkmResCard">
+                  <button class="pkm-res-plega" id="pkmResPlega" onclick="pkmPlega()" aria-label="Plegar la targeta" aria-expanded="true">
+                    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7.41 8.59 12 13.17l4.59-4.58L18 10l-6 6-6-6 1.41-1.41z"/></svg>
+                  </button>
                   <div class="pkm-res-idle" id="pkmResIdle">Toca el mapa o mou el pin per saber el PK</div>
                   <div id="pkmResData" style="display:none;">
                     <div class="pkm-res-top">
                       <span class="pkm-res-road" id="pkmResRoad">—</span>
                       <span class="pkm-res-pk" id="pkmResPK">—</span>
+                      <i class="pkm-res-zdot" id="pkmResZDot" aria-hidden="true"></i>
                     </div>
                     <div class="pkm-res-meta">
                       <span class="pkm-res-coords" id="pkmResCoords"></span>
@@ -16047,6 +16079,7 @@ function abrirPKMapa() {
         const dock = document.getElementById('pkmDock');
         if (dock && typeof ResizeObserver !== 'undefined') new ResizeObserver(pkmSyncPeek).observe(dock);
         pkmSyncPeek();
+        pkmPlegaInit();
 
     }, 80);
 }
@@ -16107,7 +16140,7 @@ function pkmMostrarOK(lat, lon, res) {
     document.getElementById('pkmResWarn').style.display = 'none';
     document.getElementById('pkmResData').style.display = 'block';
     document.getElementById('pkmResActions').style.display = 'flex';
-    document.getElementById('pkmResCard').className = 'pkm-card pkm-res-card ok';
+    pkmResEstat('ok');
     document.getElementById('pkmResRoad').textContent = res.carretera;
     document.getElementById('pkmResPK').innerHTML = `${res.km}<span class="sp">+</span>${mStr}`;
     document.getElementById('pkmResCoords').textContent = `${lat.toFixed(6)}, ${lon.toFixed(6)}`;
@@ -16119,7 +16152,7 @@ function pkmMostrarFora(res) {
     document.getElementById('pkmResData').style.display = 'none';
     document.getElementById('pkmResWarn').style.display = 'block';
     document.getElementById('pkmResActions').style.display = 'none';
-    document.getElementById('pkmResCard').className = 'pkm-card pkm-res-card warn';
+    pkmResEstat('warn');
     document.getElementById('pkmResWarnSub').textContent = 'Punt fora de la xarxa de carreteres.' + (res ? ` Carretera més propera: ${res.carretera}.` : '');
     const badge = document.getElementById('pkmResZonaUrbana');
     if (badge) badge.style.display = 'none';
@@ -16130,7 +16163,7 @@ function pkmMostrarIdle() {
     document.getElementById('pkmResData').style.display = 'none';
     document.getElementById('pkmResWarn').style.display = 'none';
     document.getElementById('pkmResActions').style.display = 'none';
-    document.getElementById('pkmResCard').className = 'pkm-card pkm-res-card';
+    pkmResEstat('');
     const badge = document.getElementById('pkmResZonaUrbana');
     if (badge) badge.style.display = 'none';
 }
@@ -16453,6 +16486,53 @@ function pkmSyncPeek() {
     if (!dock || !scr) return;
     const h = Math.round(scr.getBoundingClientRect().bottom - dock.getBoundingClientRect().top);
     if (h > 0) scr.style.setProperty('--pkm-dock', h + 'px');
+}
+/* ── Targeta plegable ──
+   Es plega/desplega amb la fletxa, tocant-la (plegada) o lliscant cap avall/amunt.
+   Plegada mostra carretera + PK i un punt de color de la zona urbana. Es recorda. */
+function pkmResEstat(estat) {
+    const c = document.getElementById('pkmResCard'); if (!c) return;
+    c.classList.remove('ok', 'warn'); if (estat) c.classList.add(estat);
+}
+function pkmPlega(v) {
+    const c = document.getElementById('pkmResCard'); if (!c) return;
+    if (v == null) v = !c.classList.contains('plegat');
+    c.classList.toggle('plegat', !!v);
+    const b = document.getElementById('pkmResPlega');
+    if (b) { b.setAttribute('aria-expanded', v ? 'false' : 'true'); b.setAttribute('aria-label', v ? 'Desplegar la targeta' : 'Plegar la targeta'); }
+    try { localStorage.setItem('pkm_plegat', v ? '1' : '0'); } catch (e) {}
+}
+function pkmPlegaInit() {
+    const c = document.getElementById('pkmResCard'); if (!c || c.dataset.plegaOk) return;
+    c.dataset.plegaOk = '1';
+    let plegat = false; try { plegat = localStorage.getItem('pkm_plegat') === '1'; } catch (e) {}
+    pkmPlega(plegat);
+    let y0 = null, fet = false;
+    const actiu = () => c.classList.contains('ok') || c.classList.contains('warn');
+    const inici = (y, t) => { if (!actiu() || t.closest('button')) return false; y0 = y; fet = false; return true; };
+    const mou = y => { if (y0 == null) return; const dy = y - y0; if (Math.abs(dy) > 26) { fet = true; pkmPlega(dy > 0); y0 = null; } };
+    const fi = t => { if (y0 != null && !fet && c.classList.contains('plegat') && !t.closest('button')) pkmPlega(false); y0 = null; };
+    // Dit: esdeveniments tàctils (el navegador no els cancel·la si comença un gest)
+    c.addEventListener('touchstart', e => inici(e.touches[0].clientY, e.target), { passive: true });
+    c.addEventListener('touchmove', e => mou(e.touches[0].clientY), { passive: true });
+    c.addEventListener('touchend', e => fi(e.target));
+    c.addEventListener('touchcancel', () => { y0 = null; });
+    // Ratolí o llapis
+    c.addEventListener('pointerdown', e => { if (e.pointerType !== 'touch' && inici(e.clientY, e.target)) { try { c.setPointerCapture(e.pointerId); } catch (x) {} } });
+    c.addEventListener('pointermove', e => { if (e.pointerType !== 'touch') mou(e.clientY); });
+    c.addEventListener('pointerup', e => { if (e.pointerType !== 'touch') fi(e.target); });
+    c.addEventListener('pointercancel', e => { if (e.pointerType !== 'touch') y0 = null; });
+    // El punt de color segueix l'estat de la zona urbana (MUC)
+    const badge = document.getElementById('pkmResZonaUrbana'), dot = document.getElementById('pkmResZDot');
+    if (badge && dot) {
+        const sync = () => {
+            const k = ['urban', 'rural', 'unknown', 'loading'].find(x => badge.classList.contains(x)) || '';
+            dot.className = 'pkm-res-zdot ' + k + (badge.style.display === 'none' || !k ? ' amagat' : '');
+            dot.title = badge.textContent.trim();
+        };
+        new MutationObserver(sync).observe(badge, { attributes: true, childList: true, subtree: true });
+        sync();
+    }
 }
 function pkmTancarSheet() { if (['capes', 'pk', 'xy'].includes(pkmPanellObert)) pkmPanell(null); }
 
