@@ -457,11 +457,6 @@ html, body {
     color: white;
     line-height: 1.1;
 }
-.pk-chip-dist {
-    font-size: 0.62rem;
-    color: rgba(255,255,255,0.35);
-    margin-top: 2px;
-}
 .pk-widget-msg {
     display: flex;
     align-items: center;
@@ -5413,7 +5408,7 @@ html.sp-vist #splashScreen { display: none !important; }
 }
 .odo-d::before { content: ''; position: absolute; left: 0; right: 0; top: 50%; height: 1px; background: rgba(255,255,255,.14); z-index: 1; }
 .pk-inst {
-    display: grid; grid-template-columns: 1fr 1fr 1fr 1.25fr; gap: 1px; margin-top: 10px;
+    display: grid; grid-template-columns: 1fr 1fr 1.25fr; gap: 1px; margin-top: 10px;
     background: rgba(255,255,255,.12); border-radius: 10px; overflow: hidden; position: relative; z-index: 1;
 }
 .pk-inst[hidden] { display: none; }
@@ -5421,6 +5416,7 @@ html.sp-vist #splashScreen { display: none !important; }
 .pk-inst-c small { display: block; font-family: var(--font-cond); font-weight: 700; font-size: .6rem; letter-spacing: 1.8px; color: rgba(255,255,255,.5); }
 .pk-inst-c b { display: block; font-family: var(--font-cond); font-weight: 800; font-size: clamp(.86rem, 4.1vw, 1.08rem); letter-spacing: 0; color: #f8fafc; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .pk-inst-c b[data-q="ok"] { color: #4ade80; } .pk-inst-c b[data-q="mig"] { color: #fbbf24; } .pk-inst-c b[data-q="mal"] { color: #f87171; }
+.pk-result-meta:empty { display: none; }
 .pk-inst-coords { grid-column: 1 / -1; background: rgba(3,6,12,.82); padding: 6px 10px; display: flex; justify-content: space-between; align-items: center; gap: 8px;
     font-family: var(--font-cond); font-weight: 700; font-size: .92rem; color: #e2e8f0; letter-spacing: .5px; }
 .pk-viu:not(.on) { visibility: hidden; }   /* només es veu amb el mode en viu encès */
@@ -6047,7 +6043,6 @@ window.DC_INSTAL_NOVA = (function () { try { return localStorage.length === 0; }
                     <!-- Instrument: dades de la lectura -->
                     <div class="pk-inst" id="pkInst" hidden>
                         <div class="pk-inst-c"><small>GPS</small><b id="pkiGps">—</b></div>
-                        <div class="pk-inst-c"><small>A LA VIA</small><b id="pkiEix">—</b></div>
                         <div class="pk-inst-c"><small>VELOCITAT</small><b id="pkiVel">—</b></div>
                         <div class="pk-inst-c"><small>LECTURA</small><b id="pkiHora">—</b></div>
                         <div class="pk-inst-coords"><span id="pkiCoords">—</span><span class="pk-viu" id="pkiViu"><i></i>EN VIU</span></div>
@@ -12695,7 +12690,6 @@ function obrirEditorFotoDirecta(imgData) {
                 return `<button class="pk-chip${i === 0 ? ' selected' : ''}" onclick="fdSeleccionarChip(${i})" data-chip="${i}">
                     <span class="pk-chip-road">${r.carretera}</span>
                     <span class="pk-chip-pk">PK ${r.km}+${msStr}</span>
-                    <span class="pk-chip-dist">±${Math.round(r.dist)}m</span>
                 </button>`;
             }).join('');
             area.style.display = 'block';
@@ -12752,7 +12746,7 @@ function obrirEditorFotoDirecta(imgData) {
                             const pkFormatat = `${r.km}+${String(r.m).padStart(3,'0')}`;
                             fdAplicarResultat(r);
                             fdAutopkMostrarEstat('success', '✅',
-                                `${r.carretera}  •  PK ${pkFormatat}  •  ±${Math.round(r.dist)}m  •  GPS ±${Math.round(accuracy)}m`);
+                                `${r.carretera}  •  PK ${pkFormatat}  •  GPS ±${Math.round(accuracy)}m`);
                             showToast(`📍 ${r.carretera} — PK ${pkFormatat}`);
                         } else {
                             // Múltiples carreteres → chips
@@ -12770,7 +12764,7 @@ function obrirEditorFotoDirecta(imgData) {
                                 fdAplicarResultat(_fdResultats[0]);
                                 const r = _fdResultats[0];
                                 fdAutopkMostrarEstat('warning', '📴',
-                                    `Mode offline. ${r.carretera} PK ${r.km}+${String(r.m).padStart(3,'0')} ±${Math.round(r.dist)}m`);
+                                    `Mode offline. ${r.carretera} PK ${r.km}+${String(r.m).padStart(3,'0')}`);
                             } else if (_fdResultats.length > 1) {
                                 fdAplicarResultat(_fdResultats[0]);
                                 fdMostrarChips(_fdResultats);
@@ -15254,7 +15248,7 @@ function pkWidgetMostrarResultat(resultat) {
     const msStr = String(resultat.m).padStart(3, '0');
     document.getElementById('pkResultRoad').textContent = resultat.carretera;
     document.getElementById('pkResultPK').textContent   = `PK ${resultat.km}+${msStr}`;
-    document.getElementById('pkResultMeta').textContent = `±${Math.round(resultat.dist)}m de la calçada`;
+    document.getElementById('pkResultMeta').textContent = '';   // la distància a la calçada no és exacta: no es mostra
     document.getElementById('pkWidgetResult').style.display = 'flex';
     _pkWidgetSelected = resultat;
 }
@@ -15276,7 +15270,7 @@ function pkWidgetMostrarChips(resultats) {
         const msStr = String(r.m).padStart(3, '0');
         document.getElementById('pkMultiRoad').textContent = r.carretera;
         document.getElementById('pkMultiPK').textContent   = `PK ${r.km}+${msStr}`;
-        document.getElementById('pkMultiMeta').textContent = `±${Math.round(r.dist)}m`;
+        document.getElementById('pkMultiMeta').textContent = '';
         _pkWidgetSelected = r;
         // Actualitzar estat seleccionat als chips mini
         document.querySelectorAll('#pkMultiSecondary .pk-chip-mini').forEach((el, i) => {
@@ -15313,7 +15307,7 @@ function pkWidgetSeleccionarMini(idx) {
     const msStr = String(selected.m).padStart(3, '0');
     document.getElementById('pkMultiRoad').textContent = selected.carretera;
     document.getElementById('pkMultiPK').textContent   = `PK ${selected.km}+${msStr}`;
-    document.getElementById('pkMultiMeta').textContent = `±${Math.round(selected.dist)}m`;
+    document.getElementById('pkMultiMeta').textContent = '';
     _pkWidgetSelected = selected;
 
     // Actualitzar chips mini (tots els que no són la principal)
@@ -15466,7 +15460,6 @@ function autopkMostrarChips(resultats) {
         return `<button class="pk-chip${i === 0 ? ' selected' : ''}" onclick="autopkSeleccionarChip(${i})" data-chip="${i}">
             <span class="pk-chip-road">${r.carretera}</span>
             <span class="pk-chip-pk">PK ${r.km}+${msStr}</span>
-            <span class="pk-chip-dist">±${Math.round(r.dist)}m</span>
         </button>`;
     }).join('');
     area.style.display = 'block';
@@ -15536,7 +15529,7 @@ async function executarAutoPK() {
                     const msStr = String(r.m).padStart(3, '0');
                     autopkOmplirCamps(r.carretera, r.km, r.m);
                     autopkMostrarEstat('success', '✅',
-                        `${r.carretera}  •  PK ${r.km}+${msStr}  •  ±${Math.round(r.dist)}m de la calçada  •  GPS ±${Math.round(accuracy)}m`);
+                        `${r.carretera}  •  PK ${r.km}+${msStr}  •  GPS ±${Math.round(accuracy)}m`);
                     showToast(`📍 ${r.carretera} — PK ${r.km}+${msStr}`);
                 } else {
                     autopkOmplirCamps(_autopkResultats[0].carretera, _autopkResultats[0].km, _autopkResultats[0].m);
@@ -15554,7 +15547,7 @@ async function executarAutoPK() {
                         const r = _autopkResultats[0];
                         autopkOmplirCamps(r.carretera, r.km, r.m);
                         autopkMostrarEstat('warning', '📴',
-                            `Mode offline (cache). ${r.carretera} PK ${r.km}+${String(r.m).padStart(3,'0')} ±${Math.round(r.dist)}m`);
+                            `Mode offline (cache). ${r.carretera} PK ${r.km}+${String(r.m).padStart(3,'0')}`);
                         showToast(`📴 Offline — ${r.carretera} PK ${r.km}+${String(r.m).padStart(3,'0')}`);
                     } else if (_autopkResultats.length > 1) {
                         autopkOmplirCamps(_autopkResultats[0].carretera, _autopkResultats[0].km, _autopkResultats[0].m);
@@ -20054,9 +20047,7 @@ function instPinta() {
     const el = $('pkInst'); if (!el) return;
     const mostra = widgetAmbResultat() && instFix;
     el.hidden = !mostra; if (!mostra) return;
-    const sel = (typeof _pkWidgetSelected !== 'undefined') ? _pkWidgetSelected : null;
     const g = $('pkiGps'); g.textContent = '±' + Math.round(instFix.acc) + ' m'; g.dataset.q = qualitat(instFix.acc);
-    $('pkiEix').textContent = sel ? Math.round(sel.dist) + ' m' : '—';
     $('pkiVel').textContent = instFix.vel != null && instFix.vel >= 0.5 ? Math.round(instFix.vel * 3.6) + ' km/h' : '—';
     $('pkiHora').textContent = fmtHora(instFix.ts, true);
     $('pkiCoords').textContent = instFix.lat.toFixed(5) + ', ' + instFix.lon.toFixed(5);
