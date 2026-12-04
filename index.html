@@ -3760,508 +3760,276 @@ input:checked + .slider:before { transform: translateX(20px); }
 }
 
 
-/* ── Quan pkMapaScreen és actiu, surt del flux del DATACAMP ── */
+/* ══ PK·MAPA · mapa net a pantalla completa ═══════════════════════
+   Mapa sencer, cercador a dalt, eines en botons flotants a la dreta,
+   botó GPS a baix i una sola targeta inferior (resultat o eina activa).
+   Segueix el tema de l'app (clar / fosc / sol).                     */
 #pkMapaScreen.active {
-    position: fixed !important;
-    inset: 0 !important;
-    z-index: 500 !important;
-    padding: 0 !important;
-    margin: 0 !important;
-    width: 100vw !important;
-    height: 100dvh !important;   /* dynamic viewport height (mobile) */
-    max-width: none !important;
-    overflow: hidden !important;
-    display: block !important;
+    position: fixed !important; inset: 0 !important; z-index: 500 !important;
+    padding: 0 !important; margin: 0 !important;
+    width: 100vw !important; height: 100dvh !important; max-width: none !important;
+    overflow: hidden !important; display: block !important;
 }
-
 .pkm-screen {
-    position: relative;
-    width: 100%;
-    height: 100%;
-    overflow: hidden;
-    padding: 0 !important;
-    background: #060a0e;
-    --pkm-peek: 172px;
+    position: relative; width: 100%; height: 100%; overflow: hidden; padding: 0 !important;
+    background: #0b1220;
+    --pk-s: #ffffff; --pk-s2: #f1f3f4; --pk-t: #1f2328; --pk-t2: #5f6368; --pk-b: rgba(60,64,67,.14);
+    --pk-sh: 0 1px 2px rgba(60,64,67,.3), 0 2px 6px 2px rgba(60,64,67,.15);
+    --pk-acc: var(--primary, #c60c30); --pk-on: #ffffff;
+    --pk-dist: #e37400; --pk-area: #8e24aa;
+    --pk-pad: 12px; --pkm-dock: 90px;
 }
-
-/* Mapa fons */
-#pkMapaContainer {
-    position: absolute; inset: 0; z-index: 1;
+html[data-theme="dark"] .pkm-screen {
+    --pk-s: #1b2436; --pk-s2: #263149; --pk-t: #eef2f7; --pk-t2: #a5b0c2; --pk-b: rgba(255,255,255,.1);
+    --pk-sh: 0 2px 10px rgba(0,0,0,.55); --pk-dist: #fbbf24; --pk-area: #d8b4fe;
 }
-.pkm-screen .leaflet-container { background: #060a0e; }
-.pkm-screen .leaflet-tile { filter: saturate(.85) brightness(.92); }
+html[data-theme="sunlight"] .pkm-screen {
+    --pk-t: #000; --pk-t2: #1c1c1c; --pk-b: #000; --pk-sh: 0 0 0 2px #000; --pk-acc: #000;
+}
+#pkMapaContainer, #pkmMapMain { position: absolute; inset: 0; z-index: 1; }
+.pkm-screen .leaflet-container { background: #0b1220; font-family: inherit; }
 .pkm-screen .leaflet-control-zoom { display: none !important; }
+.pkm-screen .leaflet-bottom { bottom: var(--pkm-dock); transition: bottom .25s; }
 .pkm-screen .leaflet-control-attribution {
-    background: rgba(6,10,14,.8) !important;
-    color: rgba(255,255,255,.3) !important;
-    font-size: .5rem !important;
+    background: rgba(255,255,255,.55) !important; color: #3c4043 !important;
+    font-size: 9px !important; line-height: 1.4; padding: 0 4px !important; border-radius: 4px 0 0 0;
 }
+.pkm-screen .leaflet-control-attribution a { color: inherit !important; }
 
-/* ── SIDEBAR (bottom sheet) ── */
-#pkmSidebar {
-    position: absolute;
-    left: 0; right: 0; bottom: 0;
-    z-index: 20;
-    max-height: 85vh;
-    background: rgba(17,24,39,.97);
-    border-top: 1px solid rgba(198,12,48,.35);
-    border-radius: 20px 20px 0 0;
-    display: flex; flex-direction: column;
-    transform: translateY(calc(100% - var(--pkm-peek)));
-    transition: transform .42s cubic-bezier(.32,.72,0,1);
-    touch-action: none;
-    will-change: transform;
-    backdrop-filter: blur(16px);
-    box-shadow: 0 -8px 32px rgba(0,0,0,.55);
-}
-#pkmSidebar.open  { transform: translateY(0); }
-#pkmSidebar.hidden{ transform: translateY(calc(100% - var(--pkm-peek))); }
-#pkmSidebar.dragging { transition: none; }
-
-.pkm-sheet-peek { flex-shrink: 0; padding: 0 14px 10px; }
-.pkm-sheet-grab {
-    padding: 10px 2px 8px; cursor: pointer; user-select: none;
-    -webkit-tap-highlight-color: transparent;
-    min-height: 44px; display: flex; flex-direction: column;
-    align-items: center; justify-content: center;
-}
-.pkm-sheet-handle-bar {
-    width: 42px; height: 4.5px; border-radius: 3px;
-    background: rgba(198,12,48,.4); margin: 0 auto 8px;
-    transition: background .25s;
-}
-.pkm-sheet-grab:active .pkm-sheet-handle-bar { background: #c60c30; }
-.pkm-sheet-titlebar { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
-.pkm-sheet-chevron {
-    font-size: .8rem; color: #c60c30; flex-shrink: 0;
-    transition: transform .42s cubic-bezier(.32,.72,0,1);
-    background: rgba(198,12,48,.1); border: 1px solid rgba(198,12,48,.35);
-    width: 30px; height: 30px; border-radius: 50%;
-    display: flex; align-items: center; justify-content: center;
-}
-#pkmSidebar.open .pkm-sheet-chevron { transform: rotate(180deg); }
-.pkm-panel-head { padding: 0; border: none; background: none; }
-.pkm-panel-title {
-    font-family: var(--font-cond); font-size: .95rem; font-weight: 700;
-    color: #c60c30; letter-spacing: 2px; text-transform: uppercase;
-}
-.pkm-panel-sub { font-size: .62rem; color: #d1d5db; margin-top: 1px; }
-
-#pkmSidebarBody {
-    flex: 1; overflow-y: auto; padding: 6px 14px 22px;
-    display: flex; flex-direction: column; gap: 14px;
-    overscroll-behavior: contain; touch-action: pan-y;
-}
-#pkmSidebarBody::-webkit-scrollbar { width: 3px; }
-#pkmSidebarBody::-webkit-scrollbar-thumb { background: rgba(255,255,255,.1); border-radius: 2px; }
-
-/* ── Resultat card ── */
-.pkm-res-card {
-    background: #1f2937; border: 1px solid rgba(255,255,255,.1);
-    border-radius: 12px; padding: 10px 12px; transition: all .3s;
-}
-.pkm-res-card.ok   { border-color: rgba(34,217,122,.35); background: rgba(34,217,122,.05); }
-.pkm-res-card.warn { border-color: rgba(245,166,35,.35); }
-.pkm-res-road {
-    font-family: var(--font-cond); font-size: .68rem; font-weight: 700;
-    letter-spacing: 1.5px; color: #d1d5db; text-transform: uppercase;
-}
-.pkm-res-pk {
-    font-family: 'Roboto Mono', var(--font-mono, monospace); font-size: 1.85rem;
-    font-weight: 700; color: #22d97a; line-height: 1; letter-spacing: -1px;
-}
-.pkm-res-pk .sp { color: #d1d5db; font-size: 1.3rem; }
-.pkm-res-dist  { font-size: .65rem; color: #d1d5db; margin-top: 3px; font-weight: 500; }
-.pkm-res-coords{ font-family: monospace; font-size: .6rem; color: #6b7280; margin-top: 2px; }
-.pkm-res-warn  { font-size: .78rem; font-weight: 700; color: #f59e0b; }
-.pkm-res-warn-sub { font-size: .67rem; color: #d1d5db; margin-top: 2px; line-height: 1.4; }
-.pkm-res-idle  { text-align: center; padding: 6px 0; color: #9ca3af; font-size: .7rem; line-height: 1.5; }
-.pkm-res-actions { display: flex; gap: 5px; margin-top: 7px; }
-.pkm-ra-btn {
-    flex: 1; padding: 6px 4px; border-radius: 6px;
-    font-family: var(--font-cond); font-size: .62rem; font-weight: 700;
-    letter-spacing: .5px; cursor: pointer;
-    border: 1px solid rgba(255,255,255,.1); background: #374151; color: #d1d5db;
-    transition: all .2s; display: flex; align-items: center; justify-content: center; gap: 3px;
-}
-.pkm-ra-btn:hover { border-color: #c60c30; color: #c60c30; background: rgba(198,12,48,.1); }
-.pkm-ra-btn.pkm-gmaps { background: rgba(234,67,53,.08); border-color: rgba(234,67,53,.4); color: #f87171; }
-
-/* ── Formularis ── */
-.pkm-sec-label {
-    font-size: .58rem; font-weight: 700; letter-spacing: 1.5px; text-transform: uppercase;
-    color: #d1d5db; margin-bottom: 4px;
-}
-.pkm-form-card { background: #1f2937; border: 1px solid rgba(255,255,255,.1); border-radius: 12px; padding: 9px; }
-.pkm-mpk-row { display: flex; align-items: center; gap: 3px; }
-.pkm-mpk-inp {
-    padding: 13px 4px; border-radius: 8px;
-    border: 1px solid rgba(255,255,255,.1); background: #374151;
-    color: #f9fafb; font-family: monospace; font-size: 1rem; font-weight: 500;
-    outline: none; transition: border-color .2s; text-align: center;
-    -webkit-appearance: none; min-width: 0; flex: 1;
-}
-.pkm-mpk-inp:focus { border-color: #c60c30; }
-.pkm-mpk-inp::placeholder { color: #6b7280; font-size: .6rem; }
-.pkm-mpk-inp.pkm-road { flex: 2; text-align: left; padding-left: 6px; }
-.pkm-mpk-inp.pkm-km   { flex: 1.4; }
-.pkm-mpk-inp.pkm-m    { flex: 1.2; }
-.pkm-mpk-sep { color: #6b7280; font-size: .85rem; flex-shrink: 0; }
-.pkm-mpk-btn {
-    flex-shrink: 0; width: 50px; height: 48px; border-radius: 8px;
-    border: 1px solid #c60c30; background: rgba(198,12,48,.15);
-    color: #c60c30; font-size: 1.3rem; font-weight: 900; cursor: pointer; transition: all .2s;
-    display: flex; align-items: center; justify-content: center;
-}
-.pkm-mpk-btn:hover { background: rgba(198,12,48,.3); }
-
-/* Coordenades acordió */
-.pkm-coord-accordion { background: #1f2937; border: 1px solid rgba(255,255,255,.1); border-radius: 12px; overflow: hidden; }
-.pkm-coord-head {
-    display: flex; align-items: center; justify-content: space-between;
-    padding: 13px 11px; cursor: pointer; user-select: none; transition: background .15s;
-}
-.pkm-coord-head:hover { background: rgba(255,255,255,.03); }
-.pkm-coord-label { font-size: .72rem; font-weight: 600; color: #d1d5db; }
-.pkm-coord-arrow { font-size: .65rem; color: #6b7280; transition: transform .25s; }
-.pkm-coord-accordion.open .pkm-coord-arrow { transform: rotate(180deg); }
-.pkm-coord-body { display: none; padding: 0 10px 10px; flex-direction: column; gap: 7px; }
-.pkm-coord-accordion.open .pkm-coord-body { display: flex; }
-.pkm-coord-inp {
-    width: 100%; padding: 13px 10px; border-radius: 8px;
-    border: 1px solid rgba(255,255,255,.1); background: #374151;
-    color: #f9fafb; font-family: monospace; font-size: .8rem;
-    outline: none; transition: border-color .2s; -webkit-appearance: none; box-sizing: border-box;
-}
-.pkm-coord-inp:focus { border-color: #c60c30; }
-.pkm-coord-inp::placeholder { color: #6b7280; font-size: .68rem; }
-.pkm-coord-btn {
-    width: 100%; padding: 14px; border-radius: 8px;
-    border: 1px solid #c60c30; background: rgba(198,12,48,.15);
-    color: #c60c30; font-family: var(--font-cond); font-size: .82rem;
-    font-weight: 700; letter-spacing: 1px; cursor: pointer; transition: all .2s; box-sizing: border-box;
-}
-.pkm-coord-btn:hover { background: rgba(198,12,48,.3); }
-
-/* Amidament distància */
-.pkm-amid-card { background: #1f2937; border: 1px solid rgba(255,255,255,.1); border-radius: 12px; overflow: hidden; transition: border-color .3s; }
-.pkm-amid-card.active { border-color: rgba(245,166,35,.4); }
-.pkm-amid-head { padding: 13px 11px; display: flex; align-items: center; gap: 7px; cursor: pointer; user-select: none; transition: background .15s; }
-.pkm-amid-head:hover { background: rgba(255,255,255,.03); }
-.pkm-amid-toggle {
-    padding: 9px 16px; border-radius: 20px; font-size: .6rem; font-weight: 700; cursor: pointer;
-    border: 1px solid rgba(255,255,255,.1); background: #374151; color: #d1d5db;
-    font-family: var(--font); transition: all .2s; margin-left: auto;
-}
-.pkm-amid-toggle.on { background: rgba(245,166,35,.15); border-color: rgba(245,166,35,.4); color: #f59e0b; }
-.pkm-amid-body { padding: 0 10px 10px; display: flex; flex-direction: column; gap: 7px; }
-.pkm-amid-free-pts { display: flex; flex-direction: column; gap: 3px; max-height: 100px; overflow-y: auto; }
-.pkm-amid-free-pt {
-    display: flex; align-items: center; gap: 5px; padding: 4px 7px;
-    border-radius: 5px; border: 1px solid rgba(255,255,255,.1); background: #374151; font-size: .62rem;
-}
-.pkm-amid-free-pt-n { font-weight: 700; color: #c60c30; min-width: 16px; font-family: monospace; }
-.pkm-amid-free-pt-val { flex: 1; color: #f9fafb; font-family: monospace; }
-.pkm-amid-free-pt-del { background: none; border: none; color: #6b7280; cursor: pointer; font-size: .7rem; padding: 1px; line-height: 1; }
-.pkm-amid-free-pt-del:hover { color: #f87171; }
-.pkm-amid-hint { font-size: .64rem; color: #9ca3af; text-align: center; padding: 3px; line-height: 1.5; }
-.pkm-amid-add-btn {
-    width: 100%; padding: 12px; border-radius: 8px; font-family: var(--font); font-size: .62rem;
-    font-weight: 600; cursor: pointer; border: 1px dashed rgba(255,255,255,.18);
-    background: transparent; color: #9ca3af; transition: all .2s;
-}
-.pkm-amid-add-btn:hover { border-color: #c60c30; color: #c60c30; background: rgba(198,12,48,.1); }
-.pkm-amid-result { background: #374151; border: 1px solid rgba(255,255,255,.1); border-radius: 8px; padding: 8px 10px; display: none; }
-.pkm-amid-result.show { display: block; }
-.pkm-amid-res-dist { font-family: monospace; font-size: 1.4rem; font-weight: 700; color: #f59e0b; letter-spacing: -1px; line-height: 1; }
-.pkm-amid-res-sub { font-size: .62rem; color: #d1d5db; margin-top: 2px; }
-.pkm-amid-clear-btn {
-    width: 100%; padding: 12px; border-radius: 8px; font-family: var(--font-cond); font-size: .62rem;
-    font-weight: 700; cursor: pointer; transition: all .2s;
-    border: 1px solid rgba(248,113,113,.25); background: rgba(248,113,113,.07); color: #f87171; margin-top: 3px;
-}
-.pkm-amid-clear-btn:hover { background: rgba(248,113,113,.15); }
-
-/* Mesura superfície */
-.pkm-area-card { background: #1f2937; border: 1px solid rgba(255,255,255,.1); border-radius: 12px; overflow: hidden; transition: border-color .3s; }
-.pkm-area-card.active { border-color: rgba(192,132,252,.5); }
-.pkm-area-head { padding: 13px 11px; display: flex; align-items: center; gap: 7px; cursor: pointer; user-select: none; transition: background .15s; }
-.pkm-area-head:hover { background: rgba(255,255,255,.03); }
-.pkm-area-toggle {
-    padding: 9px 16px; border-radius: 20px; font-size: .6rem; font-weight: 700; cursor: pointer;
-    border: 1px solid rgba(255,255,255,.1); background: #374151; color: #d1d5db;
-    font-family: var(--font); transition: all .2s; margin-left: auto;
-}
-.pkm-area-toggle.on { background: rgba(192,132,252,.15); border-color: rgba(192,132,252,.4); color: #c084fc; }
-.pkm-area-body { padding: 0 10px 10px; display: flex; flex-direction: column; gap: 7px; }
-.pkm-area-result { background: #374151; border: 1px solid rgba(255,255,255,.1); border-radius: 8px; padding: 8px 10px; display: none; }
-.pkm-area-result.show { display: block; }
-.pkm-area-res-val { font-family: monospace; font-size: 1.35rem; font-weight: 700; color: #c084fc; letter-spacing: -1px; line-height: 1; }
-.pkm-area-res-sub { font-size: .62rem; color: #d1d5db; margin-top: 2px; }
-.pkm-area-hint { font-size: .64rem; color: #9ca3af; text-align: center; padding: 3px; line-height: 1.5; }
-.pkm-area-pts-list { display: flex; flex-direction: column; gap: 3px; max-height: 90px; overflow-y: auto; }
-.pkm-area-pt { display: flex; align-items: center; gap: 5px; padding: 3px 7px; border-radius: 5px; border: 1px solid rgba(255,255,255,.1); background: #374151; font-size: .6rem; }
-.pkm-area-pt-n { font-weight: 700; color: #c084fc; min-width: 16px; font-family: monospace; }
-.pkm-area-pt-val { flex: 1; color: #f9fafb; font-family: monospace; }
-.pkm-area-pt-del { background: none; border: none; color: #6b7280; cursor: pointer; font-size: .7rem; padding: 1px; line-height: 1; }
-.pkm-area-pt-del:hover { color: #f87171; }
-.pkm-area-close-btn {
-    width: 100%; padding: 12px; border-radius: 8px; font-family: var(--font-cond); font-size: .65rem;
-    font-weight: 700; cursor: pointer; letter-spacing: .5px; transition: all .2s;
-    border: 1px solid rgba(192,132,252,.35); background: rgba(192,132,252,.1); color: #c084fc;
-}
-.pkm-area-close-btn:hover { background: rgba(192,132,252,.2); }
-.pkm-area-clear-btn {
-    width: 100%; padding: 12px; border-radius: 8px; font-family: var(--font-cond); font-size: .62rem;
-    font-weight: 700; cursor: pointer; transition: all .2s;
-    border: 1px solid rgba(248,113,113,.25); background: rgba(248,113,113,.07); color: #f87171; margin-top: 3px;
-}
-.pkm-area-clear-btn:hover { background: rgba(248,113,113,.15); }
-
-.pkm-back-btn {
-    width: 100%; padding: 14px; border-radius: 8px; border: 1px solid rgba(255,255,255,.1);
-    background: #374151; color: #9ca3af; font-family: var(--font-cond); font-size: .75rem;
-    font-weight: 700; letter-spacing: .5px; cursor: pointer; transition: all .2s;
-}
-.pkm-back-btn:hover { border-color: #c60c30; color: #c60c30; background: rgba(198,12,48,.1); }
-
-/* ── Cercador flotant ── */
+/* ── Cercador ── */
 #pkmTopBar {
-    position: absolute;
-    top: calc(10px + env(safe-area-inset-top, 0px));
-    left: 62px; right: 10px;
-    z-index: 200;
-    background: transparent !important;
+    position: absolute; z-index: 40;
+    top: calc(var(--pk-pad) + env(safe-area-inset-top, 0px)); left: var(--pk-pad); right: var(--pk-pad);
 }
-#pkmTopBarInner { position: relative; display: flex; align-items: center; gap: 10px; background: transparent !important; }
-#pkmBtnBackDesktop {
-    display: none;
-    flex-shrink: 0;
-    width: 42px; height: 42px; border-radius: 50%;
-    border: 1px solid rgba(198,12,48,.5);
-    background: rgba(17,24,39,.92);
-    color: #c60c30; cursor: pointer;
-    align-items: center; justify-content: center;
-    box-shadow: 0 4px 16px rgba(0,0,0,.5);
-    backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px);
-    transition: background .2s, transform .15s;
-}
-#pkmBtnBackDesktop:hover { background: #c60c30; color: white; }
-#pkmBtnBackDesktop:active { transform: scale(.9); }
+#pkmTopBarInner { position: relative; }
 #pkmSearchPill {
-    position: relative; display: flex; align-items: center;
-    background: rgba(17,24,39,.92);
-    backdrop-filter: blur(22px) saturate(1.5);
-    -webkit-backdrop-filter: blur(22px) saturate(1.5);
-    border: 1px solid rgba(198,12,48,.30);
-    border-radius: 999px;
-    box-shadow: 0 6px 28px rgba(0,0,0,.55);
-    transition: border-color .25s, box-shadow .25s;
-    overflow: hidden;
+    display: flex; align-items: center; height: 52px; padding: 0 4px;
+    background: var(--pk-s); border-radius: 26px; box-shadow: var(--pk-sh);
 }
-#pkmSearchPill:focus-within {
-    border-color: #c60c30;
-    box-shadow: 0 6px 28px rgba(0,0,0,.55), 0 0 0 3px rgba(198,12,48,.15);
+.pkm-pill-ico {
+    width: 48px; height: 48px; flex-shrink: 0; border: 0; border-radius: 50%; background: none; cursor: pointer;
+    display: flex; align-items: center; justify-content: center; color: var(--pk-t2);
+    -webkit-tap-highlight-color: transparent;
 }
+.pkm-pill-ico svg { width: 24px; height: 24px; fill: currentColor; }
+.pkm-pill-ico:active { background: var(--pk-s2); }
 #pkmSearchInp {
-    flex: 1; padding: 15px 8px 15px 20px;
-    background: transparent !important; border: none !important;
-    box-shadow: none !important; outline: none !important;
-    -webkit-appearance: none; appearance: none;
-    color: #f9fafb; font-size: 1rem; font-family: var(--font); min-width: 0;
+    flex: 1; min-width: 0; height: 48px; border: 0 !important; outline: 0; background: none !important;
+    color: var(--pk-t) !important; font-size: 1rem; padding: 0 4px; box-shadow: none !important;
 }
-#pkmSearchInp::placeholder { color: rgba(156,163,175,.55); }
-#pkmSearchBtn {
-    flex-shrink: 0; margin-right: 6px; width: 38px; height: 38px; border-radius: 50%;
-    background: rgba(198,12,48,.18); border: 1px solid rgba(198,12,48,.5);
-    color: #c60c30; font-size: 1.15rem; cursor: pointer;
-    display: flex; align-items: center; justify-content: center; transition: all .2s;
-}
-#pkmSearchBtn:active { transform: scale(.9); }
+#pkmSearchInp::placeholder { color: var(--pk-t2); opacity: .85; }
 #pkmTopDrop {
-    position: absolute; top: calc(100% + 8px); left: 0; right: 0; z-index: 600;
-    border-radius: 18px; overflow: hidden;
-    background: rgba(17,24,39,.97);
-    backdrop-filter: blur(20px); -webkit-backdrop-filter: blur(20px);
-    border: 1px solid rgba(198,12,48,.22);
-    box-shadow: 0 14px 44px rgba(0,0,0,.75);
-    display: none; flex-direction: column;
-    max-height: 220px; overflow-y: auto; visibility: hidden;
+    position: absolute; top: calc(100% + 6px); left: 0; right: 0; z-index: 60;
+    display: none; flex-direction: column; max-height: 50vh; overflow-y: auto;
+    background: var(--pk-s); border-radius: 18px; box-shadow: var(--pk-sh);
 }
-#pkmTopDrop.open { display: flex; visibility: visible; }
+#pkmTopDrop.open { display: flex; }
 #pkmTopDrop .pkm-drop-item {
-    padding: 13px 18px; font-size: .92rem; color: #d1d5db; cursor: pointer;
-    border-bottom: 1px solid rgba(255,255,255,.06); transition: background .12s;
+    min-height: 48px; display: flex; align-items: center; padding: 10px 18px; cursor: pointer;
+    color: var(--pk-t); font-size: .95rem; border-bottom: 1px solid var(--pk-b);
 }
-#pkmTopDrop .pkm-drop-item:hover { background: rgba(198,12,48,.1); color: #c60c30; }
-#pkmTopDrop .pkm-drop-item:last-child { border-bottom: none; }
+#pkmTopDrop .pkm-drop-item:last-child { border-bottom: 0; }
+#pkmTopDrop .pkm-drop-item:active { background: var(--pk-s2); }
 
-/* ── Mapa principal ── */
-#pkmMapMain { position: absolute; inset: 0; z-index: 1; }
+/* ── Botons flotants ── */
+.pkm-fabs {
+    position: absolute; z-index: 30; right: var(--pk-pad);
+    top: calc(var(--pk-pad) + 52px + 14px + env(safe-area-inset-top, 0px));
+    display: flex; flex-direction: column; align-items: center; gap: 12px;
+}
+.pkm-fab {
+    width: 48px; height: 48px; border-radius: 50%; border: 0; cursor: pointer; position: relative;
+    display: flex; align-items: center; justify-content: center;
+    background: var(--pk-s); color: var(--pk-t2); box-shadow: var(--pk-sh);
+    transition: background .15s, color .15s, transform .12s; -webkit-tap-highlight-color: transparent;
+}
+.pkm-fab svg { width: 24px; height: 24px; fill: currentColor; }
+.pkm-fab svg[fill="none"] { fill: none; }
+.pkm-fab:active { transform: scale(.93); }
+.pkm-fab.on { background: var(--pk-acc); color: var(--pk-on); }
+.pkm-fab-txt { font-family: var(--font-cond); font-weight: 800; font-size: .98rem; letter-spacing: .5px; }
+.pkm-fab-grup {
+    display: flex; flex-direction: column; border-radius: 24px; overflow: hidden;
+    background: var(--pk-s); box-shadow: var(--pk-sh);
+}
+.pkm-fab-grup .pkm-fab { box-shadow: none; border-radius: 0; }
+.pkm-fab-grup .pkm-fab + .pkm-fab::before {
+    content: ''; position: absolute; top: 0; left: 10px; right: 10px; height: 1px; background: var(--pk-b);
+}
+.pkm-fab-grup .pkm-fab.on::before, .pkm-fab-grup .pkm-fab.on + .pkm-fab::before { opacity: 0; }
+#pkmFabDist.on { background: var(--pk-dist); color: #fff; }
+#pkmFabArea.on { background: var(--pk-area); color: #fff; }
+.pkm-fab-gps {
+    position: absolute; z-index: 30; right: var(--pk-pad); width: 56px; height: 56px;
+    bottom: calc(var(--pkm-dock) + 14px); color: #1a73e8; transition: bottom .25s, transform .12s;
+}
+html[data-theme="dark"] .pkm-fab-gps { color: #8ab4f8; }
+html[data-theme="dark"] #pkmFabDist.on, html[data-theme="dark"] #pkmFabArea.on { color: #111827; }
+html[data-theme="dark"] .pkm-chip-label.pkm-chip-area-total { color: #1b0b2e !important; }
+html[data-theme="sunlight"] .pkm-fab-gps { color: #000; }
+.pkm-fab-gps svg { width: 26px; height: 26px; }
+#pkmBtnCentrar.locating { animation: pkmPulseBtn 1s ease-in-out infinite; }
+@keyframes pkmPulseBtn { 0%,100%{box-shadow:var(--pk-sh),0 0 0 0 rgba(26,115,232,.5)} 50%{box-shadow:var(--pk-sh),0 0 0 12px rgba(26,115,232,0)} }
 
-/* Loading */
+/* ── Indicador de càrrega (petit, no tapa el mapa) ── */
 #pkmLoading {
-    position: absolute; inset: 0; z-index: 600;
-    background: rgba(17,24,39,.7); backdrop-filter: blur(3px);
-    display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 10px;
-    opacity: 0; pointer-events: none; transition: opacity .25s;
+    position: absolute; z-index: 45; left: 50%; transform: translate(-50%, -8px);
+    top: calc(var(--pk-pad) + 52px + 14px + env(safe-area-inset-top, 0px));
+    display: flex; align-items: center; gap: 10px; height: 40px; padding: 0 16px 0 12px;
+    background: var(--pk-s); color: var(--pk-t); border-radius: 20px; box-shadow: var(--pk-sh);
+    opacity: 0; pointer-events: none; transition: opacity .2s, transform .2s;
 }
-#pkmLoading.visible { opacity: 1; pointer-events: all; }
+#pkmLoading.visible { opacity: 1; transform: translate(-50%, 0); }
 .pkm-loading-ring {
-    width: 30px; height: 30px; border: 3px solid rgba(255,255,255,.1);
-    border-top-color: #c60c30; border-radius: 50%;
+    width: 18px; height: 18px; border-radius: 50%; border: 2.5px solid var(--pk-b); border-top-color: var(--pk-acc);
     animation: pkmspin .7s linear infinite;
 }
 @keyframes pkmspin { to { transform: rotate(360deg); } }
-.pkm-loading-text { font-size: .67rem; color: #f9fafb; letter-spacing: .5px; text-transform: uppercase; font-family: var(--font-cond); }
+.pkm-loading-text { font-size: .9rem; font-weight: 600; }
 
-/* Botó tornar flotant (dalt-esquerra) */
-#pkmBtnBack {
-    position: absolute;
-    top: calc(10px + env(safe-area-inset-top, 0px));
-    left: 10px;
-    z-index: 201;
-    width: 42px; height: 42px; border-radius: 50%;
-    border: 1px solid rgba(198,12,48,.5);
-    background: rgba(17,24,39,.92);
-    color: #c60c30; cursor: pointer;
-    display: flex; align-items: center; justify-content: center;
-    box-shadow: 0 4px 16px rgba(0,0,0,.5);
-    backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px);
-    transition: background .2s, transform .15s;
+/* ── Targeta inferior ── */
+.pkm-dock {
+    position: absolute; z-index: 35; left: var(--pk-pad); right: var(--pk-pad);
+    bottom: calc(var(--pk-pad) + env(safe-area-inset-bottom, 0px));
+    pointer-events: none;
 }
-#pkmBtnBack:active { transform: scale(.9); background: #c60c30; color: white; }
+.pkm-card {
+    pointer-events: auto; background: var(--pk-s); color: var(--pk-t);
+    border-radius: 20px; box-shadow: var(--pk-sh); padding: 14px 16px 16px;
+    animation: pkmPuja .22s cubic-bezier(.2,.8,.2,1);
+}
+@keyframes pkmPuja { from { transform: translateY(14px); opacity: 0; } }
+.pkm-card[hidden] { display: none; }
+.pkm-dock[data-panel] .pkm-res-card { display: none; }
 
-/* Centrar GPS */
-#pkmBtnCentrar {
-    position: absolute;
-    bottom: calc(var(--pkm-peek, 172px) + 14px); right: 12px;
-    z-index: 35; width: 50px; height: 50px; border-radius: 50%;
-    border: 1px solid rgba(198,12,48,.4);
-    background: rgba(17,24,39,.9); color: #c60c30; cursor: pointer;
-    display: flex; align-items: center; justify-content: center;
-    box-shadow: 0 6px 20px rgba(0,0,0,.5);
-    transition: bottom .42s cubic-bezier(.32,.72,0,1), transform .18s, background .25s;
-    backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px);
+/* Estat inicial: només una pastilla petita */
+.pkm-res-card:not(.ok):not(.warn) {
+    width: max-content; max-width: 100%; margin: 0 auto; padding: 10px 18px; border-radius: 22px;
 }
-#pkmBtnCentrar:hover, #pkmBtnCentrar:active {
-    background: #c60c30; color: white;
-    transform: scale(1.08); box-shadow: 0 6px 24px rgba(198,12,48,.4);
+.pkm-res-idle { font-size: .9rem; color: var(--pk-t2); text-align: center; }
+.pkm-res-top { display: flex; align-items: center; gap: 12px; min-width: 0; }
+.pkm-res-road {
+    flex-shrink: 0; padding: 4px 10px; border-radius: 6px; border: 2px solid #fff; outline: 1.5px solid #c60c30;
+    background: #c60c30; color: #fff; font-family: var(--font-cond); font-weight: 800; font-size: 1.15rem; letter-spacing: .5px; line-height: 1.1;
 }
-#pkmBtnCentrar.locating { animation: pkmPulseBtn 1s ease-in-out infinite; }
-@keyframes pkmPulseBtn { 0%,100%{box-shadow:0 0 0 0 rgba(198,12,48,.6)} 50%{box-shadow:0 0 0 10px rgba(198,12,48,0)} }
+.pkm-res-pk {
+    font-family: var(--font-cond); font-weight: 800; font-size: 2.3rem; line-height: 1; color: var(--pk-t);
+    font-variant-numeric: tabular-nums; white-space: nowrap;
+}
+.pkm-res-pk .sp { color: var(--pk-t2); font-weight: 600; margin: 0 1px; }
+.pkm-res-meta { display: flex; justify-content: flex-start; align-items: baseline; gap: 10px; margin-top: 8px; }
+.pkm-res-dist { font-size: .92rem; color: var(--pk-t2); }
+.pkm-res-coords { font-size: .8rem; color: var(--pk-t2); font-variant-numeric: tabular-nums; white-space: nowrap; }
+.pkm-res-warn { font-family: var(--font-cond); font-weight: 800; font-size: 1.2rem; color: #b45309; }
+html[data-theme="dark"] .pkm-res-warn { color: #fbbf24; }
+.pkm-res-warn-sub { font-size: .9rem; color: var(--pk-t2); margin-top: 2px; }
+.pkm-res-actions { display: flex; gap: 8px; margin-top: 12px; overflow-x: auto; scrollbar-width: none; }
+.pkm-ra-btn {
+    flex: 1; min-height: 44px; display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+    padding: 0 14px; border-radius: 22px; border: 1px solid var(--pk-b); background: var(--pk-s);
+    color: var(--pk-acc); font-weight: 700; font-size: .9rem; cursor: pointer; white-space: nowrap;
+}
+html[data-theme="dark"] .pkm-ra-btn { color: #f8a5b5; }
+.pkm-ra-btn svg { width: 18px; height: 18px; fill: currentColor; flex-shrink: 0; }
+.pkm-ra-btn:active { background: var(--pk-s2); }
 
-/* Street View */
-#pkmBtnStreetView {
-    position: absolute;
-    bottom: calc(var(--pkm-peek, 172px) + 14px); left: 12px;
-    z-index: 35;
-    display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px;
-    width: 64px; height: 64px; border-radius: 18px;
-    border: 1px solid rgba(198,12,48,.4);
-    background: rgba(17,24,39,.92); color: #d1d5db; cursor: pointer;
-    box-shadow: 0 6px 22px rgba(0,0,0,.55);
-    transition: bottom .42s cubic-bezier(.32,.72,0,1), transform .18s;
-    backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px);
-    font-family: var(--font-cond); font-size: .6rem; font-weight: 700; letter-spacing: 1px;
-}
-#pkmBtnStreetView:active { transform: scale(.92); }
-
-/* Sortir mesura */
-#pkmBtnSortirMesura {
-    position: absolute;
-    top: calc(76px + env(safe-area-inset-top, 0px));
-    left: 50%; transform: translateX(-50%);
-    z-index: 36; display: none;
-    align-items: center; gap: 8px; padding: 10px 22px;
-    border-radius: 999px; border: 1.5px solid rgba(255,80,80,.55);
-    background: rgba(17,24,39,.93);
-    backdrop-filter: blur(16px); -webkit-backdrop-filter: blur(16px);
-    color: #ff6b6b; font-family: var(--font-cond); font-size: .78rem;
-    font-weight: 700; letter-spacing: .8px; cursor: pointer;
-    box-shadow: 0 6px 24px rgba(0,0,0,.6);
-    transition: opacity .25s, transform .25s; white-space: nowrap;
-}
-#pkmBtnSortirMesura.visible { display: flex; }
-#pkmBtnSortirMesura:active { transform: translateX(-50%) scale(.95); }
-
-/* Badge zona urbana (MUC) */
+/* Zona urbana (MUC) */
 .pkm-muc-badge {
-    display: flex; align-items: center; gap: 6px;
-    margin-top: 8px; padding: 5px 10px; border-radius: 8px;
-    font-size: .68rem; font-weight: 700; letter-spacing: .2px;
-    font-family: var(--font-cond);
+    display: inline-flex; align-items: center; gap: 6px; margin-top: 8px; padding: 4px 10px; border-radius: 12px;
+    font-size: .82rem; font-weight: 700;
 }
-.pkm-muc-badge small { font-weight: 500; opacity: .8; font-size: .9em; margin-left: 2px; }
-.pkm-muc-badge .pkm-muc-dot { width: 7px; height: 7px; border-radius: 50%; flex-shrink: 0; }
-.pkm-muc-badge.loading  { background: rgba(148,163,184,.12); color: #94a3b8; }
-.pkm-muc-badge.loading  .pkm-muc-dot { background: #94a3b8; animation: pkmspin 1s linear infinite; }
-.pkm-muc-badge.urban    { background: rgba(198,12,48,.14); color: #f87171; }
-.pkm-muc-badge.urban    .pkm-muc-dot { background: #f87171; }
-.pkm-muc-badge.rural    { background: rgba(34,197,94,.12); color: #4ade80; }
-.pkm-muc-badge.rural    .pkm-muc-dot { background: #4ade80; }
-.pkm-muc-badge.unknown  { background: rgba(245,166,35,.12); color: #f59e0b; }
-.pkm-muc-badge.unknown  .pkm-muc-dot { background: #f59e0b; }
+.pkm-muc-badge small { font-weight: 500; opacity: .85; }
+.pkm-muc-badge .pkm-muc-dot { width: 8px; height: 8px; border-radius: 50%; flex-shrink: 0; }
+.pkm-muc-badge.loading { background: var(--pk-s2); color: var(--pk-t2); }
+.pkm-muc-badge.loading .pkm-muc-dot { background: currentColor; animation: pkViu 1s ease-in-out infinite; }
+.pkm-muc-badge.urban   { background: #fce8ea; color: #a50e2d; }
+.pkm-muc-badge.urban .pkm-muc-dot { background: #c60c30; }
+.pkm-muc-badge.rural   { background: #e6f4ea; color: #137333; }
+.pkm-muc-badge.rural .pkm-muc-dot { background: #1e8e3e; }
+.pkm-muc-badge.unknown { background: #fef7e0; color: #8a5300; }
+.pkm-muc-badge.unknown .pkm-muc-dot { background: #f29900; }
+html[data-theme="dark"] .pkm-muc-badge.urban   { background: #3b0d18; color: #fda4af; }
+html[data-theme="dark"] .pkm-muc-badge.rural   { background: #0d2b1a; color: #86efac; }
+html[data-theme="dark"] .pkm-muc-badge.unknown { background: #3a2606; color: #fcd34d; }
 
-/* Popup marcador */
-.pkm-pin-popup { padding: 12px 18px; display: flex; flex-direction: column; gap: 4px; min-width: 120px; }
-.pkm-pp-road { font-family: var(--font-cond); font-size: .68rem; font-weight: 700; color: #9ca3af; letter-spacing: 1.5px; text-transform: uppercase; }
-.pkm-pp-pk   { font-family: monospace; font-size: 1.4rem; font-weight: 700; color: #c60c30; line-height: 1; }
+/* Panells d'eina */
+.pkm-pan-cap { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin: -4px -8px 10px 0; }
+.pkm-pan-cap b { font-size: 1.05rem; font-weight: 700; }
+.pkm-x {
+    width: 44px; height: 44px; flex-shrink: 0; border-radius: 50%; border: 0; background: var(--pk-s2); color: var(--pk-t2);
+    font-size: 1.5rem; line-height: 1; cursor: pointer; display: flex; align-items: center; justify-content: center;
+}
+.pkm-inp {
+    min-width: 0; height: 48px; padding: 0 12px; border-radius: 12px !important;
+    border: 1.5px solid var(--pk-b) !important; background: var(--pk-s2) !important; color: var(--pk-t) !important;
+    font-size: 1.05rem; font-variant-numeric: tabular-nums;
+}
+.pkm-inp:focus { border-color: var(--pk-acc) !important; outline: 0; background: var(--pk-s) !important; }
+.pkm-inp::placeholder { color: var(--pk-t2); opacity: .7; }
+.pkm-mpk-row { display: flex; align-items: center; gap: 8px; }
+.pkm-mpk-row .pkm-road { flex: 1.5; text-transform: uppercase; font-weight: 700; }
+.pkm-mpk-row .pkm-km { flex: 1; text-align: center; }
+.pkm-mpk-row .pkm-m { flex: 1; text-align: center; }
+.pkm-mpk-sep { font-size: 1.3rem; font-weight: 700; color: var(--pk-t2); }
+.pkm-xy-row { display: flex; gap: 8px; }
+.pkm-xy-row .pkm-inp { flex: 1; }
+.pkm-pan-nota { font-size: .82rem; color: var(--pk-t2); margin-top: 8px; line-height: 1.4; }
+.pkm-go, .pkm-inp-btn {
+    min-height: 48px; padding: 0 18px; border-radius: 24px; cursor: pointer; font-weight: 700; font-size: .95rem; white-space: nowrap;
+}
+.pkm-go { width: 100%; margin-top: 12px; border: 0; background: var(--pk-acc); color: var(--pk-on); }
+.pkm-inp-btn { border: 1px solid var(--pk-b); background: var(--pk-s); color: var(--pk-t); }
+.pkm-go:active, .pkm-inp-btn:active { transform: scale(.97); }
+.pkm-capes { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.pkm-capa {
+    display: flex; flex-direction: column; align-items: center; gap: 6px; padding: 0; border: 0; background: none;
+    color: var(--pk-t2); font-size: .88rem; font-weight: 600; cursor: pointer;
+}
+.pkm-capa-img { width: 100%; height: 64px; border-radius: 12px; border: 2px solid transparent; box-shadow: inset 0 0 0 1px var(--pk-b); }
+.pkm-capa-img.sat { background: radial-gradient(circle at 30% 40%, #5f7a3d 0 18%, transparent 19%), radial-gradient(circle at 75% 65%, #3d5a2c 0 22%, transparent 23%), linear-gradient(120deg, #2f4a2a, #6b7b4a 45%, #8d8a62 46%, #8d8a62 50%, #3c5530 51%, #2b4125); }
+.pkm-capa-img.mapa { background: linear-gradient(115deg, transparent 47%, #f6c35b 47% 53%, transparent 53%), linear-gradient(25deg, transparent 60%, #fff 60% 64%, transparent 64%), linear-gradient(#e8f0e2, #f2efe9); }
+.pkm-capa.on { color: var(--pk-acc); }
+.pkm-capa.on .pkm-capa-img { border-color: var(--pk-acc); }
+.pkm-sw-row {
+    display: flex; align-items: center; justify-content: space-between; gap: 12px; width: 100%; min-height: 56px;
+    margin-top: 12px; padding: 8px 0 0; border: 0; border-top: 1px solid var(--pk-b); background: none; color: var(--pk-t);
+    text-align: left; cursor: pointer;
+}
+.pkm-sw-row b { display: block; font-size: .98rem; }
+.pkm-sw-row small { display: block; font-size: .8rem; color: var(--pk-t2); }
+.pkm-sw { flex-shrink: 0; width: 44px; height: 26px; border-radius: 13px; background: var(--pk-s2); box-shadow: inset 0 0 0 1px var(--pk-b); position: relative; transition: background .2s; }
+.pkm-sw::after { content: ''; position: absolute; top: 3px; left: 3px; width: 20px; height: 20px; border-radius: 50%; background: #fff; box-shadow: 0 1px 3px rgba(0,0,0,.35); transition: transform .2s; }
+.pkm-sw-row.on .pkm-sw { background: var(--pk-acc); }
+.pkm-sw-row.on .pkm-sw::after { transform: translateX(18px); }
+
+/* Mesurament */
+.pkm-mes-val { display: flex; align-items: baseline; gap: 10px; flex-wrap: wrap; }
+.pkm-mes-val span { font-family: var(--font-cond); font-weight: 800; font-size: 2.2rem; line-height: 1; font-variant-numeric: tabular-nums; }
+.pkm-mesura.dist .pkm-mes-val span { color: var(--pk-dist); }
+.pkm-mesura.area .pkm-mes-val span { color: var(--pk-area); }
+.pkm-mes-val small { font-size: .88rem; color: var(--pk-t2); }
+.pkm-mes-acc { display: flex; gap: 8px; margin-top: 12px; }
+.pkm-mes-acc .pkm-go { margin: 0; flex: 1; }
+
+/* Etiquetes del mapa */
 .pkm-chip-label {
-    background: #1f2937 !important;
-    border: 1px solid rgba(255,255,255,.18) !important;
-    border-radius: 999px !important;
-    color: #f9fafb !important;
-    font-family: 'SF Mono', 'Consolas', monospace !important;
-    font-size: .64rem !important;
-    font-weight: 700 !important;
-    padding: 2px 7px !important;
-    box-shadow: 0 2px 8px rgba(0,0,0,.45) !important;
-    pointer-events: none !important;
-    white-space: nowrap !important;
-    letter-spacing: .2px;
+    background: var(--pk-s, #fff) !important; border: 0 !important; border-radius: 10px !important;
+    color: var(--pk-t, #1f2328) !important; font-size: .72rem !important; font-weight: 700 !important;
+    padding: 2px 7px !important; box-shadow: 0 1px 4px rgba(0,0,0,.35) !important;
+    pointer-events: none !important; white-space: nowrap !important; font-variant-numeric: tabular-nums;
 }
-.pkm-chip-label.pkm-chip-amid { border-color: rgba(245,166,35,.55) !important; color: #f59e0b !important; }
-.pkm-chip-label.pkm-chip-area { border-color: rgba(192,132,252,.55) !important; color: #c084fc !important; }
-.pkm-chip-label.pkm-chip-area-total {
-    border-color: rgba(192,132,252,.7) !important;
-    color: #f9fafb !important;
-    background: rgba(192,132,252,.18) !important;
-    font-size: .74rem !important;
-    padding: 4px 10px !important;
-}
+.pkm-chip-label.pkm-chip-amid { color: var(--pk-dist, #e37400) !important; }
+.pkm-chip-label.pkm-chip-area { color: var(--pk-area, #8e24aa) !important; }
+.pkm-chip-label.pkm-chip-area-total { background: var(--pk-area, #8e24aa) !important; color: #fff !important; font-size: .85rem !important; padding: 4px 10px !important; }
 .pkm-chip-label::before { display: none !important; }
-.pkm-screen .leaflet-popup-content-wrapper {
-    background: rgba(17,24,39,.95) !important; border: 1px solid rgba(198,12,48,.3) !important;
-    border-radius: 12px !important; box-shadow: 0 8px 32px rgba(0,0,0,.6) !important;
-}
-.pkm-screen .leaflet-popup-tip { background: rgba(17,24,39,.95) !important; }
+.pkm-gps-dot { width: 18px; height: 18px; border-radius: 50%; background: #1a73e8; border: 3px solid #fff; box-shadow: 0 0 0 6px rgba(26,115,232,.25), 0 1px 4px rgba(0,0,0,.4); }
 
-/* GPS dot */
-.pkm-gps-dot {
-    width: 16px; height: 16px; border-radius: 50%;
-    background: #3b82f6; border: 3px solid white;
-    box-shadow: 0 0 0 5px rgba(59,130,246,.3);
-}
-
-/* Desktop: panel lateral flotant */
+/* Escriptori: targeta a l'esquerra i cercador més estret */
 @media (min-width: 900px) {
-    #pkmSidebar {
-        left: 14px; right: auto; top: 14px; bottom: 14px;
-        width: 360px; height: auto; border-radius: 18px;
-        border-bottom: 1px solid rgba(198,12,48,.35);
-        transform: none !important;
-    }
-    .pkm-sheet-handle-bar, .pkm-sheet-chevron { display: none; }
-    .pkm-sheet-grab { cursor: default; }
-    #pkmTopBar { left: 390px; right: 10px; }
-    #pkmBtnCentrar { bottom: 24px; }
-    #pkmBtnStreetView { bottom: 100px; left: auto; right: 6px; }
-    #pkmBtnSortirMesura { display: none !important; }
-    /* La fletxa flotant original queda tapada pel panell lateral en desktop:
-       s'amaga i es mostra la seva bessona al costat del cercador, sempre visible. */
-    #pkmBtnBack { display: none !important; }
-    #pkmBtnBackDesktop { display: flex; }
+    #pkmTopBar { right: auto; width: 420px; }
+    .pkm-dock { right: auto; width: 420px; }
+    .pkm-screen .leaflet-bottom { bottom: 0; }
+    .pkm-fab-gps { bottom: 24px; }
 }
 
 /* ============================================================
@@ -5460,10 +5228,6 @@ html[data-theme="dark"] .dl-btn-zip{background:#433f16;color:#f1bb9a}
 html[data-theme="dark"] .dl-btn-bak:hover{background:#14253b}
 html[data-theme="dark"] .dl-match-count{background:#12351d;color:#a0efbe}
 html[data-theme="dark"] .obra-days-pill.warning{background:#362f12;color:#efb78d}
-html[data-theme="dark"] #pkmBtnBackDesktop{color:#ed8498}
-html[data-theme="dark"] #pkmSearchBtn{color:#ed8498}
-html[data-theme="dark"] #pkmBtnBack{color:#ed8498}
-html[data-theme="dark"] #pkmBtnCentrar{color:#ed8498}
 html[data-theme="dark"] .atb-btn.atb-del:hover{background:#341111}
 html[data-theme="dark"] .annex-cell-btn-del{border-color:#602929;background:#341111}
 html[data-theme="dark"] .action-icon.sign-tri{color:#d3dbec}
@@ -7310,207 +7074,148 @@ window.DC_INSTAL_NOVA = (function () { try { return localStorage.length === 0; }
                  ================================================ -->
             <div id="pkMapaScreen" class="screen pkm-screen">
 
-              <!-- ── HOJA INFERIOR D'EINES (bottom sheet) ── -->
-              <aside id="pkmSidebar">
-                <div class="pkm-sheet-peek" id="pkmSheetPeek">
-                  <div class="pkm-sheet-grab" id="pkmSheetGrab" onclick="pkmToggleSheet()">
-                    <div class="pkm-sheet-handle-bar"></div>
-                    <div class="pkm-sheet-titlebar">
-                      <div class="pkm-panel-head">
-                        <div class="pkm-panel-title">PK·MAPA</div>
-                        <div class="pkm-panel-sub">Localitzador · Mesurament · Cerca</div>
-                      </div>
-                      <span class="pkm-sheet-chevron" id="pkmSheetChevron">▲</span>
-                    </div>
-                  </div>
-                  <!-- RESULTAT — sempre visible -->
-                  <div>
-                    <div class="pkm-res-card" id="pkmResCard">
-                      <div class="pkm-res-idle" id="pkmResIdle">Mou el pin o toca el mapa</div>
-                      <div id="pkmResData" style="display:none;">
-                        <div class="pkm-res-road" id="pkmResRoad">—</div>
-                        <div class="pkm-res-pk" id="pkmResPK">—</div>
-                        <div class="pkm-res-dist" id="pkmResDist"></div>
-                        <div class="pkm-res-coords" id="pkmResCoords"></div>
-                        <div class="pkm-muc-badge" id="pkmResZonaUrbana" style="display:none;"></div>
-                      </div>
-                      <div id="pkmResWarn" style="display:none;">
-                        <div class="pkm-res-warn">⚠ Fora de Carretera</div>
-                        <div class="pkm-res-warn-sub" id="pkmResWarnSub"></div>
-                      </div>
-                    </div>
-                    <div class="pkm-res-actions" id="pkmResActions" style="display:none;">
-                      <button class="pkm-ra-btn pkm-gmaps" onclick="pkmObrirMaps()" title="Google Maps">
-                        <svg viewBox="0 0 24 24" width="14" height="14" fill="currentColor"><path d="M12 2C8.13 2 5 5.13 5 9c0 5.25 7 13 7 13s7-7.75 7-13c0-3.87-3.13-7-7-7zm0 9.5c-1.38 0-2.5-1.12-2.5-2.5s1.12-2.5 2.5-2.5 2.5 1.12 2.5 2.5-1.12 2.5-2.5 2.5z" fill="#EA4335"/></svg>
-                        Maps
-                      </button>
-                      <button class="pkm-ra-btn" onclick="pkmCompartirWA()">💬 WA</button>
-                      <button class="pkm-ra-btn" onclick="pkmCopiar()">📋</button>
-                    </div>
-                  </div>
-                </div><!-- /pkm-sheet-peek -->
+              <!-- ── MAPA A PANTALLA COMPLETA ── -->
+              <div id="pkmMapMain">
+                <div id="pkMapaContainer"></div>
+                <div id="pkmLoading" role="status"><span class="pkm-loading-ring"></span><span class="pkm-loading-text">Calculant PK…</span></div>
+              </div>
 
-                <div id="pkmSidebarBody">
-                  <!-- ANAR A PK -->
-                  <div>
-                    <div class="pkm-sec-label">Anar a PK Exacte</div>
-                    <div class="pkm-form-card">
-                      <div class="pkm-mpk-row">
-                        <input class="pkm-mpk-inp pkm-road" id="pkmLkCarr" type="text" placeholder="Carr." maxlength="10" oninput="this.value=this.value.toUpperCase()">
-                        <input class="pkm-mpk-inp pkm-km"   id="pkmLkKm"   type="number" placeholder="KM" min="0" max="9999">
-                        <span class="pkm-mpk-sep">+</span>
-                        <input class="pkm-mpk-inp pkm-m"    id="pkmLkM"    type="number" placeholder="m" min="0" max="999">
-                        <button class="pkm-mpk-btn" onclick="pkmAnarAPK()" title="Anar a PK">›</button>
-                      </div>
-                    </div>
-                  </div>
-
-                  <!-- COORDENADES -->
-                  <div>
-                    <div class="pkm-sec-label">Introduir Coordenades</div>
-                    <div class="pkm-coord-accordion" id="pkmCoordAccordion">
-                      <div class="pkm-coord-head" onclick="pkmToggleCoord()">
-                        <span class="pkm-coord-label">📍 Enganxa des de Google Maps</span>
-                        <span class="pkm-coord-arrow">▼</span>
-                      </div>
-                      <div class="pkm-coord-body" id="pkmCoordBody">
-                        <input class="pkm-coord-inp" id="pkmCoordLat" type="number" placeholder="Latitud  (41.6xxx)" step="any">
-                        <input class="pkm-coord-inp" id="pkmCoordLon" type="number" placeholder="Longitud  (1.2xxx)" step="any">
-                        <button class="pkm-coord-btn" onclick="pkmAnarACoords()">→ ANAR A AQUESTES COORDENADES</button>
-                      </div>
-                    </div>
-                  </div>
-
-                  <!-- AMIDAMENT DISTÀNCIA -->
-                  <div>
-                    <div class="pkm-sec-label">Mesurament de Distància</div>
-                    <div class="pkm-amid-card" id="pkmAmidCard">
-                      <div class="pkm-amid-head" onclick="pkmToggleAmidament()">
-                        <span style="font-size:.9rem;">📐</span>
-                        <span style="font-size:.72rem;font-weight:600;color:#d1d5db;">Mesurar distància</span>
-                        <button class="pkm-amid-toggle" id="pkmAmidToggleBtn">Activar</button>
-                      </div>
-                      <div class="pkm-amid-body" id="pkmAmidBody" style="display:none;">
-                        <div class="pkm-amid-free-pts" id="pkmFreePtsList"></div>
-                        <div class="pkm-amid-hint" id="pkmFreeHint">Toca per afegir punts a la polilínia.</div>
-                        <button class="pkm-amid-add-btn" onclick="pkmAfegirPuntLliure()">+ Afegir punt</button>
-                        <div class="pkm-amid-result" id="pkmAmidResult">
-                          <div class="pkm-amid-res-dist" id="pkmAmidDistText">—</div>
-                          <div class="pkm-amid-res-sub" id="pkmAmidDistSub"></div>
-                        </div>
-                        <button class="pkm-amid-clear-btn" onclick="pkmEsborrarAmidament()">🗑️ Esborrar</button>
-                      </div>
-                    </div>
-                  </div>
-
-                  <!-- MESURA SUPERFÍCIE -->
-                  <div>
-                    <div class="pkm-sec-label">Mesurament de Superfície / Àrea</div>
-                    <div class="pkm-area-card" id="pkmAreaCard">
-                      <div class="pkm-area-head" onclick="pkmToggleArea()">
-                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" style="color:#c084fc;flex-shrink:0;"><polygon points="3,20 10,4 21,17"/><line x1="3" y1="20" x2="21" y2="17"/><line x1="10" y1="4" x2="3" y2="20"/></svg>
-                        <span style="font-size:.72rem;font-weight:600;color:#d1d5db;">Mesurar superfície</span>
-                        <button class="pkm-area-toggle" id="pkmAreaToggleBtn">Activar</button>
-                      </div>
-                      <div class="pkm-area-body" id="pkmAreaBody" style="display:none;">
-                        <div class="pkm-area-hint" id="pkmAreaHint">Toca el mapa per definir els vèrtexs del polígon (mínim 3).</div>
-                        <div class="pkm-area-pts-list" id="pkmAreaPtsList"></div>
-                        <div class="pkm-area-result" id="pkmAreaResult">
-                          <div class="pkm-area-res-val" id="pkmAreaValText">—</div>
-                          <div class="pkm-area-res-sub" id="pkmAreaSubText"></div>
-                        </div>
-                        <button class="pkm-area-close-btn" onclick="pkmTancarPoligon()">✔ Tancar Polígon i Calcular</button>
-                        <button class="pkm-area-clear-btn" onclick="pkmEsborrarArea()">🗑️ Esborrar</button>
-                      </div>
-                    </div>
-                  </div>
-
-                  <!-- CLASSIFICACIÓ DEL SÒL (MUC) -->
-                  <div>
-                    <div class="pkm-sec-label">Classificació del Sòl (MUC)</div>
-                    <div class="pkm-amid-card">
-                      <div class="pkm-amid-head" onclick="pkmToggleMucLayer()">
-                        <span style="font-size:.9rem;">🏙️</span>
-                        <span style="font-size:.72rem;font-weight:600;color:#d1d5db;">Sombrejat zones urbanes</span>
-                        <button class="pkm-amid-toggle" id="pkmBtnMUC">Activar</button>
-                      </div>
-                      <div class="pkm-amid-hint" style="padding:0 12px 10px;">
-                        Toca el mapa o mou el pin per veure si el punt és sòl urbà (font: Mapa Urbanístic de Catalunya).
-                      </div>
-                    </div>
-                  </div>
-
-                  <!-- BACK -->
-                  <div>
-                    <button class="pkm-back-btn" onclick="pkmBack()">← Tornar al DATACAMP</button>
-                  </div>
-
-                </div><!-- /pkmSidebarBody -->
-              </aside>
-
-              <!-- Cercador flotant -->
+              <!-- ── CERCADOR (dalt) ── -->
               <div id="pkmTopBar">
                 <div id="pkmTopBarInner">
-                  <button id="pkmBtnBackDesktop" onclick="pkmBack()" title="Tornar al DATACAMP" aria-label="Tornar al DATACAMP">
-                    <svg viewBox="0 0 24 24" width="20" height="20" fill="currentColor">
-                      <path d="M20 11H7.83l5.59-5.59L12 4l-8 8 8 8 1.41-1.41L7.83 13H20v-2z"/>
-                    </svg>
-                  </button>
                   <div id="pkmSearchPill">
+                    <button id="pkmBtnBack" class="pkm-pill-ico" onclick="pkmBack()" aria-label="Tornar al DATACAMP">
+                      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 11H7.83l5.59-5.59L12 4l-8 8 8 8 1.41-1.41L7.83 13H20v-2z"/></svg>
+                    </button>
                     <input id="pkmSearchInp" type="text"
-                      placeholder="Municipi, C-14 129, 41.68, 1.27..."
-                      autocomplete="off" autocorrect="off" spellcheck="false"
+                      placeholder="Cerca carretera, PK o municipi"
+                      autocomplete="off" autocorrect="off" spellcheck="false" enterkeyhint="search"
                       oninput="pkmSearchInput(this.value)"
                       onkeydown="if(event.key==='Enter'){event.preventDefault();pkmSearchInput(this.value);}">
-                    <button id="pkmSearchBtn" onclick="pkmSearchInput(document.getElementById('pkmSearchInp').value)" aria-label="Cercar">⌕</button>
+                    <button id="pkmSearchBtn" class="pkm-pill-ico" onclick="pkmSearchInput(document.getElementById('pkmSearchInp').value)" aria-label="Cercar">
+                      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15.5 14h-.79l-.28-.27A6.47 6.47 0 0 0 16 9.5 6.5 6.5 0 1 0 9.5 16c1.61 0 3.09-.59 4.23-1.57l.27.28v.79l5 4.99L20.49 19l-4.99-5zm-6 0C7.01 14 5 11.99 5 9.5S7.01 5 9.5 5 14 7.01 14 9.5 11.99 14 9.5 14z"/></svg>
+                    </button>
                   </div>
                   <div id="pkmTopDrop"></div>
                 </div>
               </div>
 
-              <!-- Mapa pantalla completa -->
-              <div id="pkmMapMain">
-                <div id="pkMapaContainer"></div>
+              <!-- ── EINES FLOTANTS (dreta) ── -->
+              <div class="pkm-fabs" role="toolbar" aria-label="Eines del mapa">
+                <button class="pkm-fab" id="pkmFabCapes" onclick="pkmPanell('capes')" aria-label="Capes del mapa">
+                  <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M11.99 18.54l-7.37-5.73L3 14.07l9 7 9-7-1.63-1.27-7.38 5.74zM12 16l7.36-5.73L21 9l-9-7-9 7 1.63 1.27L12 16z"/></svg>
+                </button>
+                <div class="pkm-fab-grup">
+                  <button class="pkm-fab" id="pkmFabPK" onclick="pkmPanell('pk')" aria-label="Anar a un PK"><b class="pkm-fab-txt">PK</b></button>
+                  <button class="pkm-fab" id="pkmFabXY" onclick="pkmPanell('xy')" aria-label="Anar a unes coordenades"><b class="pkm-fab-txt">XY</b></button>
+                  <button class="pkm-fab" id="pkmFabDist" onclick="pkmToggleAmidament()" aria-label="Mesurar distància">
+                    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3.7 15.6l12-12a1 1 0 0 1 1.4 0l3.3 3.3a1 1 0 0 1 0 1.4l-12 12a1 1 0 0 1-1.4 0l-3.3-3.3a1 1 0 0 1 0-1.4zm3.9 1.3L8.7 18 18.9 7.6l-2.5-2.5-1.3 1.3 1.6 1.6-1 1-1.6-1.6-1.2 1.2 1 1-1 1-1-1-1.2 1.2 1.6 1.6-1 1-1.6-1.6-1.2 1.2 1 1-1 1-1-1z"/></svg>
+                  </button>
+                  <button class="pkm-fab" id="pkmFabArea" onclick="pkmToggleArea()" aria-label="Mesurar superfície">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" aria-hidden="true"><path d="M4 18L8.5 5l11 5.5L15 19z"/><circle cx="4" cy="18" r="1.6" fill="currentColor"/><circle cx="8.5" cy="5" r="1.6" fill="currentColor"/><circle cx="19.5" cy="10.5" r="1.6" fill="currentColor"/><circle cx="15" cy="19" r="1.6" fill="currentColor"/></svg>
+                  </button>
+                </div>
+                <button class="pkm-fab" id="pkmBtnStreetView" onclick="pkmAbrirStreetView()" aria-label="Obrir Street View">
+                  <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="4.2" r="2.4" fill="#f6b400"/><path fill="#f6b400" d="M9.4 7.6h5.2c.9 0 1.6.7 1.6 1.6v4.6h-1.8V22h-4.8v-8.2H7.8V9.2c0-.9.7-1.6 1.6-1.6z"/></svg>
+                </button>
+              </div>
 
-                <div id="pkmLoading">
-                  <div class="pkm-loading-ring"></div>
-                  <div class="pkm-loading-text">Calculant PK...</div>
+              <!-- ── GPS (baix-dreta) ── -->
+              <button class="pkm-fab pkm-fab-gps" id="pkmBtnCentrar" onclick="pkmCentrarGPS()" aria-label="Centrar en la meva posició">
+                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 8c-2.21 0-4 1.79-4 4s1.79 4 4 4 4-1.79 4-4-1.79-4-4-4zm8.94 3A8.994 8.994 0 0 0 13 3.06V1h-2v2.06A8.994 8.994 0 0 0 3.06 11H1v2h2.06A8.994 8.994 0 0 0 11 20.94V23h2v-2.06A8.994 8.994 0 0 0 20.94 13H23v-2h-2.06zM12 19c-3.87 0-7-3.13-7-7s3.13-7 7-7 7 3.13 7 7-3.13 7-7 7z"/></svg>
+              </button>
+
+              <!-- ── TARGETA INFERIOR: resultat o eina activa ── -->
+              <div class="pkm-dock" id="pkmDock">
+
+                <!-- Resultat del PK -->
+                <div class="pkm-card pkm-res-card" id="pkmResCard">
+                  <div class="pkm-res-idle" id="pkmResIdle">Toca el mapa o mou el pin per saber el PK</div>
+                  <div id="pkmResData" style="display:none;">
+                    <div class="pkm-res-top">
+                      <span class="pkm-res-road" id="pkmResRoad">—</span>
+                      <span class="pkm-res-pk" id="pkmResPK">—</span>
+                    </div>
+                    <div class="pkm-res-meta">
+                      <span class="pkm-res-coords" id="pkmResCoords"></span>
+                    </div>
+                    <div class="pkm-muc-badge" id="pkmResZonaUrbana" style="display:none;"></div>
+                  </div>
+                  <div id="pkmResWarn" style="display:none;">
+                    <div class="pkm-res-warn">Fora de carretera</div>
+                    <div class="pkm-res-warn-sub" id="pkmResWarnSub"></div>
+                  </div>
+                  <div class="pkm-res-actions" id="pkmResActions" style="display:none;">
+                    <button class="pkm-ra-btn" onclick="pkmObrirMaps()">
+                      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2C8.13 2 5 5.13 5 9c0 5.25 7 13 7 13s7-7.75 7-13c0-3.87-3.13-7-7-7zm0 9.5a2.5 2.5 0 1 1 0-5 2.5 2.5 0 0 1 0 5z"/></svg>Maps
+                    </button>
+                    <button class="pkm-ra-btn" onclick="pkmCompartirWA()">
+                      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M18 16.08c-.76 0-1.44.3-1.96.77L8.91 12.7c.05-.23.09-.46.09-.7s-.04-.47-.09-.7l7.05-4.11A2.99 2.99 0 0 0 21 5a3 3 0 1 0-5.91.7L8.04 9.81A2.99 2.99 0 0 0 3 12a3 3 0 0 0 5.04 2.19l7.12 4.16c-.05.21-.08.43-.08.65A2.92 2.92 0 1 0 18 16.08z"/></svg>Compartir
+                    </button>
+                    <button class="pkm-ra-btn" onclick="pkmCopiar()">
+                      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M16 1H4a2 2 0 0 0-2 2v14h2V3h12V1zm3 4H8a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h11a2 2 0 0 0 2-2V7a2 2 0 0 0-2-2zm0 16H8V7h11v14z"/></svg>Copiar
+                    </button>
+                  </div>
                 </div>
 
-                <!-- Botó tornar flotant (dalt-esquerra) -->
-                <button id="pkmBtnBack" onclick="pkmBack()" title="Tornar al DATACAMP">
-                  <svg viewBox="0 0 24 24" width="20" height="20" fill="currentColor">
-                    <path d="M20 11H7.83l5.59-5.59L12 4l-8 8 8 8 1.41-1.41L7.83 13H20v-2z"/>
-                  </svg>
-                </button>
+                <!-- Capes -->
+                <div class="pkm-card pkm-panel" id="pkmPanCapes" hidden>
+                  <div class="pkm-pan-cap"><b>Tipus de mapa</b><button class="pkm-x" onclick="pkmPanell(null)" aria-label="Tancar">×</button></div>
+                  <div class="pkm-capes">
+                    <button class="pkm-capa" data-capa="sat" onclick="pkmCapa('sat')"><span class="pkm-capa-img sat"></span>Satèl·lit</button>
+                    <button class="pkm-capa" data-capa="mapa" onclick="pkmCapa('mapa')"><span class="pkm-capa-img mapa"></span>Mapa</button>
+                  </div>
+                  <button class="pkm-sw-row" id="pkmBtnMUC" onclick="pkmToggleMucLayer()" aria-pressed="false">
+                    <span><b>Zones urbanes</b><small>Classificació del sòl · Mapa Urbanístic de Catalunya</small></span><i class="pkm-sw"></i>
+                  </button>
+                </div>
 
-                <!-- Centrar GPS -->
-                <button id="pkmBtnCentrar" onclick="pkmCentrarGPS()" title="Centrar en la meva posició">
-                  <svg viewBox="0 0 24 24" width="22" height="22" fill="currentColor">
-                    <path d="M12 8c-2.21 0-4 1.79-4 4s1.79 4 4 4 4-1.79 4-4-1.79-4-4-4zm8.94 3A8.994 8.994 0 0 0 13 3.06V1h-2v2.06A8.994 8.994 0 0 0 3.06 11H1v2h2.06A8.994 8.994 0 0 0 11 20.94V23h2v-2.06A8.994 8.994 0 0 0 20.94 13H23v-2h-2.06zM12 19c-3.87 0-7-3.13-7-7s3.13-7 7-7 7 3.13 7 7-3.13 7-7 7z"/>
-                  </svg>
-                </button>
+                <!-- Anar a PK -->
+                <div class="pkm-card pkm-panel" id="pkmPanPK" hidden>
+                  <div class="pkm-pan-cap"><b>Anar a un PK</b><button class="pkm-x" onclick="pkmPanell(null)" aria-label="Tancar">×</button></div>
+                  <div class="pkm-mpk-row">
+                    <input class="pkm-inp pkm-road" id="pkmLkCarr" type="text" placeholder="C-14" maxlength="10" autocapitalize="characters" oninput="this.value=this.value.toUpperCase()" aria-label="Carretera">
+                    <input class="pkm-inp pkm-km" id="pkmLkKm" type="number" inputmode="numeric" placeholder="km" min="0" max="9999" aria-label="Quilòmetre">
+                    <span class="pkm-mpk-sep">+</span>
+                    <input class="pkm-inp pkm-m" id="pkmLkM" type="number" inputmode="numeric" placeholder="000" min="0" max="999" aria-label="Metres" onkeydown="if(event.key==='Enter')pkmAnarAPK()">
+                  </div>
+                  <button class="pkm-go" onclick="pkmAnarAPK()">Anar-hi</button>
+                </div>
 
-                <!-- Street View -->
-                <button id="pkmBtnStreetView" onclick="pkmAbrirStreetView()" title="Obrir Street View">
-                  <svg viewBox="0 0 24 36" width="26" height="38" fill="currentColor">
-                    <circle cx="12" cy="3.8" r="3" fill="#c60c30"/>
-                    <rect x="9" y="7.5" width="6" height="9" rx="2.5" fill="currentColor"/>
-                    <rect x="4" y="8" width="4.5" height="2" rx="1" fill="currentColor"/>
-                    <rect x="15.5" y="8" width="4.5" height="2" rx="1" fill="currentColor"/>
-                    <rect x="9" y="16" width="2.5" height="10" rx="1.2" fill="currentColor" transform="rotate(5 9 16)"/>
-                    <rect x="12.5" y="16" width="2.5" height="10" rx="1.2" fill="currentColor" transform="rotate(-5 14 16)"/>
-                    <rect x="7.5" y="25" width="4" height="2" rx="1" fill="#c60c30"/>
-                    <rect x="12" y="25" width="4" height="2" rx="1" fill="#c60c30"/>
-                  </svg>
-                  <span>Street</span>
-                </button>
+                <!-- Anar a coordenades -->
+                <div class="pkm-card pkm-panel" id="pkmPanXY" hidden>
+                  <div class="pkm-pan-cap"><b>Anar a unes coordenades</b><button class="pkm-x" onclick="pkmPanell(null)" aria-label="Tancar">×</button></div>
+                  <div class="pkm-xy-row">
+                    <input class="pkm-inp" id="pkmCoordTxt" type="text" inputmode="decimal" placeholder="41.99298, 1.29611" aria-label="Latitud, longitud" onkeydown="if(event.key==='Enter')pkmAnarACoords()">
+                    <button class="pkm-inp-btn" onclick="pkmEnganxarCoords()">Enganxar</button>
+                  </div>
+                  <div class="pkm-pan-nota">Copia-les de Google Maps (mantén premut un punt) i enganxa-les aquí.</div>
+                  <button class="pkm-go" onclick="pkmAnarACoords()">Anar-hi</button>
+                </div>
 
-                <!-- Sortir mesura -->
-                <button id="pkmBtnSortirMesura" onclick="pkmSortirMesura()">
-                  <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.5"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
-                  SORTIR MESURA
-                </button>
+                <!-- Mesurar distància -->
+                <div class="pkm-card pkm-panel pkm-mesura dist" id="pkmAmidCard" hidden>
+                  <div class="pkm-pan-cap"><b>Mesurar distància</b><button class="pkm-x" onclick="pkmSortirMesura()" aria-label="Sortir">×</button></div>
+                  <div class="pkm-mes-val" id="pkmAmidResult"><span id="pkmAmidDistText">0 m</span><small id="pkmAmidDistSub">Toca el mapa per afegir punts</small></div>
+                  <div class="pkm-mes-acc">
+                    <button class="pkm-inp-btn" onclick="pkmDesferPunt()">Desfer</button>
+                    <button class="pkm-inp-btn" onclick="pkmEsborrarAmidament()">Esborrar</button>
+                    <button class="pkm-go" onclick="pkmSortirMesura()">Fet</button>
+                  </div>
+                  <div id="pkmFreePtsList" hidden></div><div id="pkmFreeHint" hidden></div>
+                </div>
+
+                <!-- Mesurar superfície -->
+                <div class="pkm-card pkm-panel pkm-mesura area" id="pkmAreaCard" hidden>
+                  <div class="pkm-pan-cap"><b>Mesurar superfície</b><button class="pkm-x" onclick="pkmSortirMesura()" aria-label="Sortir">×</button></div>
+                  <div class="pkm-mes-val" id="pkmAreaResult"><span id="pkmAreaValText">0 m²</span><small id="pkmAreaSubText">Toca el mapa per marcar els vèrtexs (mínim 3)</small></div>
+                  <div class="pkm-mes-acc">
+                    <button class="pkm-inp-btn" onclick="pkmDesferPunt()">Desfer</button>
+                    <button class="pkm-inp-btn" onclick="pkmEsborrarArea()">Esborrar</button>
+                    <button class="pkm-go" onclick="pkmSortirMesura()">Fet</button>
+                  </div>
+                  <div id="pkmAreaPtsList" hidden></div><div id="pkmAreaHint" hidden></div>
+                </div>
               </div>
 
             </div>
@@ -16123,7 +15828,6 @@ let pkmAreaMarkers = [];
 let pkmAmidMarkers = [];
 let pkmAmidChips = [];
 let pkmAreaChips = [];
-let pkmSheetPos = 1;          // 1=peek (default), 0=obert
 const PKM_ARCGIS = (typeof AUTOPK_CONFIG !== 'undefined' && AUTOPK_CONFIG.ARCGIS_URL)
     ? AUTOPK_CONFIG.ARCGIS_URL
     : 'https://services1.arcgis.com/nCKYwcSONQTkPA4K/arcgis/rest/services/Puntos_kilometricos_Espana/FeatureServer/0/query';
@@ -16216,7 +15920,7 @@ async function pkmConsultarMUC(lat, lon) {
 async function pkmActualizarBadgeMUC(lat, lon) {
     const badge = document.getElementById('pkmResZonaUrbana');
     if (!badge) return;
-    badge.style.display = 'flex';
+    badge.style.display = 'inline-flex';
     badge.className = 'pkm-muc-badge loading';
     badge.innerHTML = '<span class="pkm-muc-dot"></span> Consultant MUC…';
 
@@ -16232,10 +15936,10 @@ async function pkmActualizarBadgeMUC(lat, lon) {
     }
     if (res.urbano) {
         badge.className = 'pkm-muc-badge urban';
-        badge.innerHTML = `<span class="pkm-muc-dot"></span> 🏙️ Zona urbana <small>(${res.label})</small>`;
+        badge.innerHTML = `<span class="pkm-muc-dot"></span> Zona urbana <small>(${res.label})</small>`;
     } else {
         badge.className = 'pkm-muc-badge rural';
-        badge.innerHTML = `<span class="pkm-muc-dot"></span> 🌾 Fora de nucli urbà <small>(${res.label})</small>`;
+        badge.innerHTML = `<span class="pkm-muc-dot"></span> Fora de nucli urbà <small>(${res.label})</small>`;
     }
 }
 
@@ -16261,10 +15965,10 @@ function pkmToggleMucLayer() {
             });
         }
         pkmMucTileLayer.addTo(pkmMap);
-        if (btn) { btn.className = 'pkm-amid-toggle on'; btn.textContent = 'Desactivar'; }
+        if (btn) { btn.classList.add('on'); btn.setAttribute('aria-pressed', 'true'); }
     } else {
         if (pkmMucTileLayer) pkmMap.removeLayer(pkmMucTileLayer);
-        if (btn) { btn.className = 'pkm-amid-toggle'; btn.textContent = 'Activar'; }
+        if (btn) { btn.classList.remove('on'); btn.setAttribute('aria-pressed', 'false'); }
     }
 }
 
@@ -16300,10 +16004,19 @@ function abrirPKMapa() {
         pkmMap = L.map('pkMapaContainer', { zoomControl: false, attributionControl: true })
                   .setView([41.65, 1.62], 13);
 
-        L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}',
-            { attribution: 'Esri', maxZoom: 19 }).addTo(pkmMap);
-        L.tileLayer('https://services.arcgisonline.com/ArcGIS/rest/services/Reference/World_Boundaries_and_Places/MapServer/tile/{z}/{y}/{x}',
-            { maxZoom: 19, opacity: 0.85 }).addTo(pkmMap);
+        pkmMap.attributionControl.setPrefix(false);
+        pkmCapes = {
+            sat: L.layerGroup([
+                L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}',
+                    { attribution: 'Esri', maxZoom: 19 }),
+                L.tileLayer('https://services.arcgisonline.com/ArcGIS/rest/services/Reference/World_Boundaries_and_Places/MapServer/tile/{z}/{y}/{x}',
+                    { maxZoom: 19, opacity: 0.85 })
+            ]),
+            mapa: L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png',
+                { attribution: '© OpenStreetMap', maxZoom: 19 })
+        };
+        let capaDesada = 'sat'; try { capaDesada = localStorage.getItem('pkm_capa') || 'sat'; } catch (e) {}
+        pkmCapa(capaDesada in pkmCapes ? capaDesada : 'sat', true);
 
         // Pin arrossegable (teardrop)
         const dropIcon = L.divIcon({
@@ -16332,15 +16045,15 @@ function abrirPKMapa() {
             await pkmCalcPK(e.latlng.lat, e.latlng.lng, true);
         });
 
-        // Tocar mapa replica la hoja
+        // Tocar el mapa tanca els panells de capes, PK i coordenades (no els de mesura)
         pkmMap.getContainer().addEventListener('pointerdown', () => {
-            if (window.innerWidth >= 900) return;
-            if (pkmSheetPos === 0) pkmTancarSheet();
+            if (['capes', 'pk', 'xy'].includes(pkmPanellObert)) pkmPanell(null);
         }, { passive: true });
 
-        // Sheet init
-        pkmInitSheet();
-        setTimeout(pkmSyncPeek, 200);
+        // L'alçada de la targeta inferior situa el botó GPS i l'atribució del mapa
+        const dock = document.getElementById('pkmDock');
+        if (dock && typeof ResizeObserver !== 'undefined') new ResizeObserver(pkmSyncPeek).observe(dock);
+        pkmSyncPeek();
 
     }, 80);
 }
@@ -16401,12 +16114,10 @@ function pkmMostrarOK(lat, lon, res) {
     document.getElementById('pkmResWarn').style.display = 'none';
     document.getElementById('pkmResData').style.display = 'block';
     document.getElementById('pkmResActions').style.display = 'flex';
-    document.getElementById('pkmResCard').className = 'pkm-res-card ok';
+    document.getElementById('pkmResCard').className = 'pkm-card pkm-res-card ok';
     document.getElementById('pkmResRoad').textContent = res.carretera;
     document.getElementById('pkmResPK').innerHTML = `${res.km}<span class="sp">+</span>${mStr}`;
-    document.getElementById('pkmResDist').textContent = `A ${Math.round(res.dist)} m de la calçada`;
     document.getElementById('pkmResCoords').textContent = `${lat.toFixed(6)}, ${lon.toFixed(6)}`;
-    pkmDragPin.bindPopup(`<div class="pkm-pin-popup"><span class="pkm-pp-road">${res.carretera}</span><span class="pkm-pp-pk">PK ${res.km}+${mStr}</span></div>`).openPopup();
     pkmActualizarBadgeMUC(lat, lon);
 }
 function pkmMostrarFora(res) {
@@ -16415,9 +16126,8 @@ function pkmMostrarFora(res) {
     document.getElementById('pkmResData').style.display = 'none';
     document.getElementById('pkmResWarn').style.display = 'block';
     document.getElementById('pkmResActions').style.display = 'none';
-    document.getElementById('pkmResCard').className = 'pkm-res-card warn';
-    const d = res ? ` (${res.carretera} a ${Math.round(res.dist)} m)` : '';
-    document.getElementById('pkmResWarnSub').textContent = 'Punt fora de la xarxa de carreteres.' + d;
+    document.getElementById('pkmResCard').className = 'pkm-card pkm-res-card warn';
+    document.getElementById('pkmResWarnSub').textContent = 'Punt fora de la xarxa de carreteres.' + (res ? ` Carretera més propera: ${res.carretera}.` : '');
     const badge = document.getElementById('pkmResZonaUrbana');
     if (badge) badge.style.display = 'none';
 }
@@ -16427,7 +16137,7 @@ function pkmMostrarIdle() {
     document.getElementById('pkmResData').style.display = 'none';
     document.getElementById('pkmResWarn').style.display = 'none';
     document.getElementById('pkmResActions').style.display = 'none';
-    document.getElementById('pkmResCard').className = 'pkm-res-card';
+    document.getElementById('pkmResCard').className = 'pkm-card pkm-res-card';
     const badge = document.getElementById('pkmResZonaUrbana');
     if (badge) badge.style.display = 'none';
 }
@@ -16521,7 +16231,7 @@ async function pkmAnarAPK() {
     const km   = parseInt(document.getElementById('pkmLkKm').value) || 0;
     const m    = Math.min(999, parseInt(document.getElementById('pkmLkM').value) || 0);
     if (!carr) { showToast('Introdueix la carretera', 'warn'); return; }
-    pkmTancarSheet();
+    pkmPanell(null);
     pkmMostrarLoading(true);
     try {
         const pos = await pkmBuscarPosPK(carr, km, m);
@@ -16594,19 +16304,31 @@ async function pkmBuscarPosPK(road, km, m) {
 }
 
 /* ── Coordenades ───────────────────────────────────────── */
-function pkmToggleCoord() {
-    const acc = document.getElementById('pkmCoordAccordion');
-    acc.classList.toggle('open');
+function pkmToggleCoord() { pkmPanell('xy'); }
+/* Accepta «41.99298, 1.29611», «41,99298 1,29611» o «41.99298 / 1.29611» (com ho copia Google Maps) */
+function pkmLlegirCoords(txt) {
+    const n = String(txt || '').replace(/(\d),(\d)/g, '$1.$2').match(/-?\d+(?:\.\d+)?/g);
+    if (!n || n.length < 2) return null;
+    const lat = parseFloat(n[0]), lon = parseFloat(n[1]);
+    return isFinite(lat) && isFinite(lon) ? { lat, lon } : null;
+}
+async function pkmEnganxarCoords() {
+    try {
+        const t = await navigator.clipboard.readText();
+        document.getElementById('pkmCoordTxt').value = (t || '').trim();
+        if (pkmLlegirCoords(t)) pkmAnarACoords();
+        else showToast('Al porta-retalls no hi ha coordenades', 'warn');
+    } catch (e) { document.getElementById('pkmCoordTxt').focus(); showToast('Mantén premut el camp i tria «Enganxar»', 'warn'); }
 }
 function pkmAnarACoords() {
-    const lat = parseFloat(document.getElementById('pkmCoordLat').value);
-    const lon = parseFloat(document.getElementById('pkmCoordLon').value);
-    if (isNaN(lat) || isNaN(lon)) { showToast('Coordenades no vàlides', 'warn'); return; }
+    const c = pkmLlegirCoords(document.getElementById('pkmCoordTxt').value);
+    if (!c) { showToast('Coordenades no vàlides', 'warn'); return; }
+    const { lat, lon } = c;
     if (lat < 27 || lat > 44 || lon < -20 || lon > 5) { showToast('Coordenades fora de l\'àrea', 'warn'); return; }
-    pkmMap.flyTo([lat, lon], 15, { animate: true, duration: 1 });
+    pkmPanell(null);
+    pkmMap.flyTo([lat, lon], 16, { animate: true, duration: 1 });
     pkmDragPin.setLatLng([lat, lon]);
     pkmCalcPK(lat, lon, true);
-    pkmToggleCoord();
 }
 
 /* ── Cerca ─────────────────────────────────────────────── */
@@ -16700,114 +16422,55 @@ function pkmGoToLatLon(lat, lon) {
     pkmCalcPK(lat, lon, true);
 }
 
-/* ── Bottom sheet ──────────────────────────────────────── */
-function pkmInitSheet() {
-    const sh   = document.getElementById('pkmSidebar');
-    const peek = document.getElementById('pkmSheetPeek');
-    const scr  = document.getElementById('pkMapaScreen');
-    if (!sh || !peek || !scr) return;
-
-    const syncPeek = () => {
-        const hPx = Math.min(peek.offsetHeight + 8, Math.round(window.innerHeight * 0.55));
-        scr.style.setProperty('--pkm-peek', hPx + 'px');
-        const btn1 = document.getElementById('pkmBtnCentrar');
-        const btn2 = document.getElementById('pkmBtnStreetView');
-        if (window.innerWidth >= 900) {
-            if (btn1) btn1.style.bottom = '';
-            if (btn2) btn2.style.bottom = '';
-        } else {
-            if (btn1) btn1.style.bottom = (hPx + 14) + 'px';
-            if (btn2) btn2.style.bottom = (hPx + 14) + 'px';
-        }
-    };
-    if (typeof ResizeObserver !== 'undefined') new ResizeObserver(syncPeek).observe(peek);
-    window.addEventListener('resize', syncPeek);
-
-    let startY = 0, curDelta = 0, dragging = false;
-    const sheetH = () => sh.offsetHeight;
-    const peekH  = () => parseFloat(getComputedStyle(scr).getPropertyValue('--pkm-peek')) || 172;
-    const posY = (pos) => pos === 0 ? 0 : Math.max(sheetH() - peekH(), 0);
-
-    function onStart(e) {
-        if (window.innerWidth >= 900) return;
-        if (e.target.closest('#pkmSidebarBody')) return;
-        dragging = true; curDelta = 0;
-        startY = e.touches ? e.touches[0].clientY : e.clientY;
-        sh.classList.add('dragging');
-    }
-    function onMove(e) {
-        if (!dragging) return;
-        const y = e.touches ? e.touches[0].clientY : e.clientY;
-        curDelta = y - startY;
-        const ty = Math.min(Math.max(posY(pkmSheetPos) + curDelta, 0), posY(1));
-        sh.style.transform = 'translateY(' + ty + 'px)';
-        if (e.cancelable) e.preventDefault();
-    }
-    function onEnd() {
-        if (!dragging) return;
-        dragging = false;
-        sh.classList.remove('dragging');
-        sh.style.transform = '';
-        if      (curDelta < -72) pkmObrirSheet();
-        else if (curDelta >  72) pkmTancarSheet();
-        else { if (pkmSheetPos === 0) pkmObrirSheet(); else pkmTancarSheet(); }
-        if (pkmMap) setTimeout(() => pkmMap.invalidateSize(), 400);
-    }
-    peek.addEventListener('touchstart', onStart, { passive: true });
-    peek.addEventListener('touchmove',  onMove,  { passive: false });
-    peek.addEventListener('touchend',   onEnd);
-    peek.addEventListener('mousedown',  onStart);
-    document.addEventListener('mousemove', (e)=>{ if(dragging) onMove(e); });
-    document.addEventListener('mouseup',   ()=>{ if(dragging) onEnd(); });
+/* ── Panells i capes ──────────────────────────────────────
+   Una sola targeta a baix: el resultat del PK o l'eina oberta
+   (capes, anar a PK, coordenades, mesura de distància o d'àrea). */
+let pkmPanellObert = null;
+let pkmCapes = null, pkmCapaActual = null;
+const PKM_PANELLS = { capes: ['pkmPanCapes', 'pkmFabCapes'], pk: ['pkmPanPK', 'pkmFabPK'], xy: ['pkmPanXY', 'pkmFabXY'],
+                      dist: ['pkmAmidCard', 'pkmFabDist'], area: ['pkmAreaCard', 'pkmFabArea'] };
+function pkmPanell(nom) {
+    if (nom && nom === pkmPanellObert && nom !== 'dist' && nom !== 'area') nom = null;   // el mateix botó el tanca
+    if (nom !== 'dist' && pkmAmidamentActiu) pkmToggleAmidament();
+    if (nom !== 'area' && pkmAreaActiu) pkmToggleArea();
+    pkmPanellObert = nom || null;
+    Object.entries(PKM_PANELLS).forEach(([k, [pan, fab]]) => {
+        const p = document.getElementById(pan), f = document.getElementById(fab);
+        if (p) p.hidden = k !== pkmPanellObert;
+        if (f) { f.classList.toggle('on', k === pkmPanellObert); f.setAttribute('aria-pressed', k === pkmPanellObert ? 'true' : 'false'); }
+    });
+    const dock = document.getElementById('pkmDock');
+    if (dock) { if (pkmPanellObert) dock.dataset.panel = pkmPanellObert; else delete dock.dataset.panel; }
+    if (pkmPanellObert === 'pk') setTimeout(() => document.getElementById('pkmLkCarr')?.focus(), 60);
+    if (pkmPanellObert === 'xy') setTimeout(() => document.getElementById('pkmCoordTxt')?.focus(), 60);
 }
-
+function pkmCapa(nom, inicial) {
+    if (!pkmMap || !pkmCapes || !pkmCapes[nom]) return;
+    if (pkmCapaActual && pkmCapes[pkmCapaActual]) pkmMap.removeLayer(pkmCapes[pkmCapaActual]);
+    pkmCapes[nom].addTo(pkmMap);
+    if (pkmCapes[nom].bringToBack) pkmCapes[nom].bringToBack(); else pkmCapes[nom].eachLayer(l => l.bringToBack());
+    pkmCapaActual = nom;
+    try { localStorage.setItem('pkm_capa', nom); } catch (e) {}
+    document.querySelectorAll('.pkm-capa').forEach(b => b.classList.toggle('on', b.dataset.capa === nom));
+    document.getElementById('pkMapaScreen')?.classList.toggle('pkm-capa-mapa', nom === 'mapa');
+}
+/* Situa el botó GPS i l'atribució just per sobre de la targeta inferior */
 function pkmSyncPeek() {
-    const peek = document.getElementById('pkmSheetPeek');
-    const scr  = document.getElementById('pkMapaScreen');
-    if (!peek || !scr) return;
-    const hPx = Math.min(peek.offsetHeight + 8, Math.round(window.innerHeight * 0.55));
-    scr.style.setProperty('--pkm-peek', hPx + 'px');
-    const btn1 = document.getElementById('pkmBtnCentrar');
-    const btn2 = document.getElementById('pkmBtnStreetView');
-    if (window.innerWidth >= 900) {
-        if (btn1) btn1.style.bottom = '';
-        if (btn2) btn2.style.bottom = '';
-    } else {
-        if (btn1) btn1.style.bottom = (hPx + 14) + 'px';
-        if (btn2) btn2.style.bottom = (hPx + 14) + 'px';
-    }
+    const dock = document.getElementById('pkmDock'), scr = document.getElementById('pkMapaScreen');
+    if (!dock || !scr) return;
+    const h = Math.round(scr.getBoundingClientRect().bottom - dock.getBoundingClientRect().top);
+    if (h > 0) scr.style.setProperty('--pkm-dock', h + 'px');
 }
-function pkmObrirSheet() {
-    const sh = document.getElementById('pkmSidebar');
-    if (sh) { sh.classList.add('open'); sh.classList.remove('hidden'); }
-    pkmSheetPos = 0;
-    const chev = document.getElementById('pkmSheetChevron');
-    if (chev) chev.style.transform = 'rotate(180deg)';
-}
-function pkmTancarSheet() {
-    const sh = document.getElementById('pkmSidebar');
-    if (sh) { sh.classList.remove('open'); sh.classList.remove('hidden'); }
-    pkmSheetPos = 1;
-    const chev = document.getElementById('pkmSheetChevron');
-    if (chev) chev.style.transform = '';
-}
-function pkmToggleSheet() { if (pkmSheetPos===0) pkmTancarSheet(); else pkmObrirSheet(); }
+function pkmTancarSheet() { if (['capes', 'pk', 'xy'].includes(pkmPanellObert)) pkmPanell(null); }
 
 /* ── Amidament distància (polilínia lliure) ────────────── */
 function pkmToggleAmidament() {
-    if (pkmAreaActiu) pkmToggleArea();
-    pkmAmidamentActiu = !pkmAmidamentActiu;
-    const btn  = document.getElementById('pkmAmidToggleBtn');
-    const body = document.getElementById('pkmAmidBody');
-    const card = document.getElementById('pkmAmidCard');
-    btn.textContent = pkmAmidamentActiu ? 'Desactivar' : 'Activar';
-    btn.className = 'pkm-amid-toggle' + (pkmAmidamentActiu ? ' on' : '');
-    card.className = 'pkm-amid-card' + (pkmAmidamentActiu ? ' active' : '');
-    body.style.display = pkmAmidamentActiu ? 'flex' : 'none';
-    if (pkmMap) pkmMap.getContainer().style.cursor = pkmAmidamentActiu ? 'crosshair' : '';
-    if (pkmAmidamentActiu) { pkmTancarSheet(); showToast('Toca el mapa per afegir punts a la polilínia', 'ok', 3000); }
-    if (!pkmAmidamentActiu) pkmEsborrarAmidament(true);
-    pkmSyncBtnSortir();
+    const activa = !pkmAmidamentActiu;
+    if (activa && pkmAreaActiu) pkmToggleArea();
+    pkmAmidamentActiu = activa;
+    if (pkmMap) pkmMap.getContainer().style.cursor = activa ? 'crosshair' : '';
+    if (!activa) pkmEsborrarAmidament(true);
+    if (activa) pkmPanell('dist'); else if (pkmPanellObert === 'dist') pkmPanell(null);
 }
 /* ── Chips de mesura: sempre al costat de la línia, mai a sobre ── */
 function pkmCrearChipSegment(p1, p2, text, claseCss) {
@@ -16851,7 +16514,11 @@ function pkmRedrawAmid() {
     if (pkmAmidLayer) { pkmAmidLayer.remove(); pkmAmidLayer = null; }
     pkmAmidChips.forEach(c => c.remove());
     pkmAmidChips = [];
-    if (pkmAmidPunts.length < 2) return;
+    if (pkmAmidPunts.length < 2) {
+        document.getElementById('pkmAmidDistText').textContent = '0 m';
+        document.getElementById('pkmAmidDistSub').textContent = pkmAmidPunts.length ? '1 punt · toca per afegir-ne més' : 'Toca el mapa per afegir punts';
+        return;
+    }
     pkmAmidLayer = L.polyline(pkmAmidPunts, { color:'#f59e0b', weight:3, dashArray:'8,5' }).addTo(pkmMap);
     let dist = 0;
     for (let i=1; i<pkmAmidPunts.length; i++) {
@@ -16890,6 +16557,8 @@ function pkmEsborrarAmidament(silent) {
     pkmAmidChips = [];
     document.getElementById('pkmFreePtsList').innerHTML = '';
     document.getElementById('pkmAmidResult').classList.remove('show');
+    document.getElementById('pkmAmidDistText').textContent = '0 m';
+    document.getElementById('pkmAmidDistSub').textContent = 'Toca el mapa per afegir punts';
     if (!silent) showToast('Mesurament esborrat', 'ok', 1500);
 }
 
@@ -17198,19 +16867,16 @@ async function desarEditorAnnex(projectId) {
 
 
 function pkmToggleArea() {
-    if (pkmAmidamentActiu) pkmToggleAmidament();
-    pkmAreaActiu = !pkmAreaActiu;
-    const btn  = document.getElementById('pkmAreaToggleBtn');
-    const body = document.getElementById('pkmAreaBody');
-    const card = document.getElementById('pkmAreaCard');
-    btn.textContent = pkmAreaActiu ? 'Desactivar' : 'Activar';
-    btn.className = 'pkm-area-toggle' + (pkmAreaActiu ? ' on' : '');
-    card.className = 'pkm-area-card' + (pkmAreaActiu ? ' active' : '');
-    body.style.display = pkmAreaActiu ? 'flex' : 'none';
-    if (pkmMap) pkmMap.getContainer().style.cursor = pkmAreaActiu ? 'crosshair' : '';
-    if (pkmAreaActiu) { pkmTancarSheet(); showToast('Clica al mapa per definir els vèrtexs del polígon', 'ok', 3000); }
-    if (!pkmAreaActiu) pkmEsborrarArea(true);
-    pkmSyncBtnSortir();
+    const activa = !pkmAreaActiu;
+    if (activa && pkmAmidamentActiu) pkmToggleAmidament();
+    pkmAreaActiu = activa;
+    if (pkmMap) pkmMap.getContainer().style.cursor = activa ? 'crosshair' : '';
+    if (!activa) pkmEsborrarArea(true);
+    if (activa) pkmPanell('area'); else if (pkmPanellObert === 'area') pkmPanell(null);
+}
+function pkmDesferPunt() {
+    if (pkmAmidamentActiu && pkmAmidMarkers.length) pkmEsborrarPuntAmid(pkmAmidMarkers.length - 1);
+    else if (pkmAreaActiu && pkmAreaMarkers.length) pkmEsborrarPuntArea(pkmAreaMarkers.length - 1);
 }
 function pkmAfegirPuntArea(latlng) {
     const dotIcon = L.divIcon({ className:'', html:'<div style="width:12px;height:12px;border-radius:50%;background:#c084fc;border:2px solid white;box-shadow:0 1px 6px rgba(0,0,0,.5);cursor:grab;"></div>', iconSize:[12,12], iconAnchor:[6,6] });
@@ -17230,6 +16896,10 @@ function pkmRedrawArea() {
     pkmAreaChips.forEach(c => c.remove());
     pkmAreaChips = [];
     if (pkmAreaCentroidChip) { pkmAreaCentroidChip.remove(); pkmAreaCentroidChip = null; }
+    if (pkmAreaPunts.length < 3) {
+        document.getElementById('pkmAreaValText').textContent = '0 m²';
+        document.getElementById('pkmAreaSubText').textContent = pkmAreaPunts.length ? `${pkmAreaPunts.length} de 3 vèrtexs mínims` : 'Toca el mapa per marcar els vèrtexs (mínim 3)';
+    }
     if (pkmAreaPunts.length < 2) return;
     const style = pkmAreaPunts.length >= 3
         ? { color:'#c084fc', fillColor:'#c084fc', fillOpacity:.13, weight:2 }
@@ -17288,6 +16958,8 @@ function pkmEsborrarArea(silent) {
     if (pkmAreaCentroidChip) { pkmAreaCentroidChip.remove(); pkmAreaCentroidChip = null; }
     document.getElementById('pkmAreaPtsList').innerHTML = '';
     document.getElementById('pkmAreaResult').classList.remove('show');
+    document.getElementById('pkmAreaValText').textContent = '0 m²';
+    document.getElementById('pkmAreaSubText').textContent = 'Toca el mapa per marcar els vèrtexs (mínim 3)';
     if (!silent) showToast('Àrea esborrada', 'ok', 1500);
 }
 function pkmCalcArea(pts) {
@@ -17339,16 +17011,10 @@ function pkmHaversine(lat1,lon1,lat2,lon2) {
 
 /* ── Back ──────────────────────────────────────────────── */
 function pkmBack() {
-    if (pkmAmidamentActiu) pkmToggleAmidament();
-    if (pkmAreaActiu) pkmToggleArea();
+    pkmPanell(null);
     ir('home');
 }
 
-/* ── Sheet init auto ───────────────────────────────────── */
-(function pkmInitSheetAuto() {
-    // S'executa quan el DOM és llest però espera fins que abrirPKMapa s'hagi cridat
-    // El setTimeout a abrirPKMapa s'encarrega de cridar pkmInitSheet()
-})();
 
 /* ============================================================
    BOTÓ "ENRERE" NATIU (Android)
@@ -17395,7 +17061,17 @@ function pkmBack() {
             return;
         }
 
-        // 6) Navegar a la pantalla anterior fent servir el propi botó ← de la pantalla activa
+        // 6) PK·Mapa: primer tanca l'eina oberta; si no n'hi ha cap, torna a l'inici
+        const pkmScr = document.getElementById('pkMapaScreen');
+        if (pkmScr && pkmScr.classList.contains('active') && typeof pkmPanell === 'function') {
+            const drop = document.getElementById('pkmTopDrop');
+            if (drop && drop.classList.contains('open')) drop.classList.remove('open');
+            else if (pkmPanellObert) pkmPanell(null);
+            else pkmBack();
+            return;
+        }
+
+        // 7) Navegar a la pantalla anterior fent servir el propi botó ← de la pantalla activa
         const activeScreen = document.querySelector('.screen.active');
         const backBtn = activeScreen ? activeScreen.querySelector('.screen-header .btn-back') : null;
         if (backBtn && activeScreen && activeScreen.id !== 'home') {
