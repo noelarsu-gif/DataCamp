@@ -3937,11 +3937,23 @@ html[data-theme="dark"] .pkm-ra-btn { color: #f8a5b5; }
 .pkm-img-modal[hidden] { display: none; }
 .pkm-img-box { width: 100%; max-width: 460px; max-height: 100%; display: flex; flex-direction: column; gap: 12px;
     background: var(--pk-s); color: var(--pk-t); border-radius: 20px; padding: 14px; box-shadow: 0 10px 40px rgba(0,0,0,.45); }
-.pkm-img-prev { flex: 1; min-height: 0; display: flex; justify-content: center; border-radius: 12px; overflow: hidden; background: #0b1220; }
-.pkm-img-prev img { display: block; max-width: 100%; max-height: 62vh; object-fit: contain; }
+.pkm-img-prev { position: relative; flex: 1; min-height: 0; display: flex; align-items: center; justify-content: center; border-radius: 12px; overflow: hidden; background: var(--pk-s2); }
+.pkm-img-prev img { display: block; max-width: 100%; max-height: 58vh; object-fit: contain; transition: opacity .2s; }
+.pkm-img-modal.carregant .pkm-img-prev img { opacity: .35; }
+.pkm-img-load { position: absolute; width: 34px; height: 34px; border-radius: 50%; border: 3px solid var(--pk-b); border-top-color: var(--pk-acc); animation: pkmGira .8s linear infinite; display: none; }
+.pkm-img-modal.carregant .pkm-img-load { display: block; }
+@keyframes pkmGira { to { transform: rotate(360deg); } }
+.pkm-img-or-grup { display: flex; gap: 4px; padding: 4px; border-radius: 14px; background: var(--pk-s2); }
+.pkm-img-or { flex: 1; min-height: 40px; display: inline-flex; align-items: center; justify-content: center; gap: 8px; border: 0; border-radius: 10px;
+    background: transparent; color: var(--pk-t2); font-weight: 700; font-size: .9rem; cursor: pointer; }
+.pkm-img-or[aria-pressed="true"] { background: var(--pk-s); color: var(--pk-t); box-shadow: 0 1px 3px rgba(0,0,0,.18); }
+.pkm-or-ic { display: inline-block; border: 2px solid currentColor; border-radius: 3px; }
+.pkm-or-ic.v { width: 11px; height: 16px; } .pkm-or-ic.h { width: 16px; height: 11px; }
 .pkm-img-avis { font-size: .85rem; color: #b45309; }
 html[data-theme="dark"] .pkm-img-avis { color: #fbbf24; }
 .pkm-img-acc { display: flex; gap: 8px; }
+.pkm-mes-img { flex: 0 0 auto !important; width: 48px; padding: 0 !important; display: inline-flex; align-items: center; justify-content: center; }
+.pkm-mes-img svg { width: 22px; height: 22px; fill: currentColor; }
 .pkm-ra-btn.pkm-ra-prim { background: var(--pk-acc); border-color: var(--pk-acc); color: #fff; }
 
 /* Targeta plegable: plegada només queda la carretera i el PK */
@@ -7096,8 +7108,12 @@ window.DC_INSTAL_NOVA = (function () { try { return localStorage.length === 0; }
               <!-- ── IMATGE DEL MAPA (només mapa, pin, carretera i PK) ── -->
               <div class="pkm-img-modal" id="pkmImgModal" hidden onclick="if(event.target===this)pkmTancarImatge()">
                 <div class="pkm-img-box" role="dialog" aria-modal="true" aria-labelledby="pkmImgTit">
-                  <div class="pkm-pan-cap"><b id="pkmImgTit">Imatge del mapa</b><button class="pkm-x" onclick="pkmTancarImatge()" aria-label="Tancar">×</button></div>
-                  <div class="pkm-img-prev"><img id="pkmImgPrev" alt="Imatge del mapa amb la carretera i el PK"></div>
+                  <div class="pkm-pan-cap"><b id="pkmImgTit">Captura del mapa</b><button class="pkm-x" onclick="pkmTancarImatge()" aria-label="Tancar">×</button></div>
+                  <div class="pkm-img-or-grup" role="group" aria-label="Orientació">
+                    <button class="pkm-img-or" data-or="v" onclick="pkmGenerarImatge('v')" aria-pressed="true"><span class="pkm-or-ic v"></span>Vertical</button>
+                    <button class="pkm-img-or" data-or="h" onclick="pkmGenerarImatge('h')" aria-pressed="false"><span class="pkm-or-ic h"></span>Horitzontal</button>
+                  </div>
+                  <div class="pkm-img-prev"><img id="pkmImgPrev" alt="Imatge del mapa amb la carretera i el PK"><span class="pkm-img-load" aria-hidden="true"></span></div>
                   <div class="pkm-img-avis" id="pkmImgAvis" hidden></div>
                   <div class="pkm-img-acc">
                     <button class="pkm-ra-btn" onclick="pkmDesarImatge()">
@@ -7190,8 +7206,8 @@ window.DC_INSTAL_NOVA = (function () { try { return localStorage.length === 0; }
                     <button class="pkm-ra-btn" onclick="pkmCompartirWA()">
                       <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M18 16.08c-.76 0-1.44.3-1.96.77L8.91 12.7c.05-.23.09-.46.09-.7s-.04-.47-.09-.7l7.05-4.11A2.99 2.99 0 0 0 21 5a3 3 0 1 0-5.91.7L8.04 9.81A2.99 2.99 0 0 0 3 12a3 3 0 0 0 5.04 2.19l7.12 4.16c-.05.21-.08.43-.08.65A2.92 2.92 0 1 0 18 16.08z"/></svg>Compartir
                     </button>
-                    <button class="pkm-ra-btn" onclick="pkmGenerarImatge()" aria-label="Imatge del mapa amb la carretera i el PK">
-                      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 3 7.17 5H4a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V7a2 2 0 0 0-2-2h-3.17L15 3H9zm3 15a5 5 0 1 1 0-10 5 5 0 0 1 0 10zm0-2a3 3 0 1 0 0-6 3 3 0 0 0 0 6z"/></svg>Imatge
+                    <button class="pkm-ra-btn" onclick="pkmGenerarImatge()" aria-label="Captura del mapa amb la carretera i el PK">
+                      <svg viewBox="0 0 24 24" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" d="M3 8V5.5A2.5 2.5 0 0 1 5.5 3H8M16 3h2.5A2.5 2.5 0 0 1 21 5.5V8M21 16v2.5a2.5 2.5 0 0 1-2.5 2.5H16M8 21H5.5A2.5 2.5 0 0 1 3 18.5V16"/><path d="M12 6.6c-2 0-3.6 1.6-3.6 3.6 0 2.7 3.6 6.6 3.6 6.6s3.6-3.9 3.6-6.6c0-2-1.6-3.6-3.6-3.6zm0 4.9a1.3 1.3 0 1 1 0-2.6 1.3 1.3 0 0 1 0 2.6z"/></svg>Captura
                     </button>
                     <button class="pkm-ra-btn" onclick="pkmCopiar()">
                       <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M16 1H4a2 2 0 0 0-2 2v14h2V3h12V1zm3 4H8a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h11a2 2 0 0 0 2-2V7a2 2 0 0 0-2-2zm0 16H8V7h11v14z"/></svg>Copiar
@@ -7241,6 +7257,7 @@ window.DC_INSTAL_NOVA = (function () { try { return localStorage.length === 0; }
                   <div class="pkm-mes-acc">
                     <button class="pkm-inp-btn" onclick="pkmDesferPunt()">Desfer</button>
                     <button class="pkm-inp-btn" onclick="pkmEsborrarAmidament()">Esborrar</button>
+                    <button class="pkm-inp-btn pkm-mes-img" onclick="pkmGenerarImatge()" aria-label="Captura del mapa amb la mesura"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" d="M3 8V5.5A2.5 2.5 0 0 1 5.5 3H8M16 3h2.5A2.5 2.5 0 0 1 21 5.5V8M21 16v2.5a2.5 2.5 0 0 1-2.5 2.5H16M8 21H5.5A2.5 2.5 0 0 1 3 18.5V16"/><path d="M12 6.6c-2 0-3.6 1.6-3.6 3.6 0 2.7 3.6 6.6 3.6 6.6s3.6-3.9 3.6-6.6c0-2-1.6-3.6-3.6-3.6zm0 4.9a1.3 1.3 0 1 1 0-2.6 1.3 1.3 0 0 1 0 2.6z"/></svg></button>
                     <button class="pkm-go" onclick="pkmSortirMesura()">Fet</button>
                   </div>
                   <div id="pkmFreePtsList" hidden></div><div id="pkmFreeHint" hidden></div>
@@ -7253,6 +7270,7 @@ window.DC_INSTAL_NOVA = (function () { try { return localStorage.length === 0; }
                   <div class="pkm-mes-acc">
                     <button class="pkm-inp-btn" onclick="pkmDesferPunt()">Desfer</button>
                     <button class="pkm-inp-btn" onclick="pkmEsborrarArea()">Esborrar</button>
+                    <button class="pkm-inp-btn pkm-mes-img" onclick="pkmGenerarImatge()" aria-label="Captura del mapa amb la mesura"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" d="M3 8V5.5A2.5 2.5 0 0 1 5.5 3H8M16 3h2.5A2.5 2.5 0 0 1 21 5.5V8M21 16v2.5a2.5 2.5 0 0 1-2.5 2.5H16M8 21H5.5A2.5 2.5 0 0 1 3 18.5V16"/><path d="M12 6.6c-2 0-3.6 1.6-3.6 3.6 0 2.7 3.6 6.6 3.6 6.6s3.6-3.9 3.6-6.6c0-2-1.6-3.6-3.6-3.6zm0 4.9a1.3 1.3 0 1 1 0-2.6 1.3 1.3 0 0 1 0 2.6z"/></svg></button>
                     <button class="pkm-go" onclick="pkmSortirMesura()">Fet</button>
                   </div>
                   <div id="pkmAreaPtsList" hidden></div><div id="pkmAreaHint" hidden></div>
@@ -16213,54 +16231,146 @@ async function pkmCopiar() {
 }
 
 /* ── Imatge del mapa ─────────────────────────────────────
-   Dibuixa una imatge neta del que es veu al mapa: el mapa (satèl·lit o carrers),
-   el sombrejat del MUC només si està activat, el pin i la carretera amb el PK.
-   No hi surten els botons, la targeta ni cap altre element de la pantalla. */
+   Dibuixa una imatge neta centrada al pin: el mapa (satèl·lit o carrers), el sombrejat
+   del MUC només si està activat i el pin. A sota, un peu de foto petit amb la
+   carretera i el PK, perquè res tapi el mapa.
+   Es pot triar vertical o horitzontal. Els mosaics es tornen a demanar al servidor
+   (normalment ja són a la memòria cau), així l'horitzontal mostra més mapa als costats. */
 let pkmImgBlob = null, pkmImgNom = '', pkmImgUrl = null;
 const PKM_PIN_PATH = 'M16 0C9.4 0 4 5.4 4 12c0 9 12 30 12 30S28 21 28 12C28 5.4 22.6 0 16 0z';
+const PKM_IMG_MIDES = { v: [540, 720], h: [720, 540] };   // px lògics; la imatge surt a ×2
 
+function _pkmImgOrient() { try { return localStorage.getItem('pkm_img_orient') === 'h' ? 'h' : 'v'; } catch (e) { return 'v'; } }
 function _pkmRodo(cx, x, y, w, h, r) {
     cx.beginPath(); cx.moveTo(x + r, y); cx.arcTo(x + w, y, x + w, y + h, r); cx.arcTo(x + w, y + h, x, y + h, r);
     cx.arcTo(x, y + h, x, y, r); cx.arcTo(x, y, x + w, y, r); cx.closePath();
 }
-/* Una capa de mosaics es pot dibuixar si el servidor ho permet (CORS); si no, «taca» el canvas */
-function _pkmCapaNeta(cv) { try { cv.getContext('2d').getImageData(0, 0, 1, 1); return true; } catch (e) { return false; } }
-
-async function pkmGenerarImatge() {
-    if (!pkmMap || !pkmUltimResultat) return;
-    const { carretera, km, m } = pkmUltimResultat;
-    const pkTxt = `${km}+${String(m).padStart(3, '0')}`;
-    const cont = pkmMap.getContainer(), R = cont.getBoundingClientRect();
-    const W = Math.round(R.width), H = Math.round(R.height);
-    const esc = Math.min(3, Math.max(2, window.devicePixelRatio || 1), 4096 / Math.max(W, H));
-    const nou = () => { const c = document.createElement('canvas'); c.width = Math.round(W * esc); c.height = Math.round(H * esc); const x = c.getContext('2d'); x.scale(esc, esc); return [c, x]; };
-    const [cv, cx] = nou();
-    cx.fillStyle = '#d9dde3'; cx.fillRect(0, 0, W, H);
-
-    // 1) Capes de mosaics en el mateix ordre i opacitat que a la pantalla
-    let perdudes = 0;
-    cont.querySelectorAll('.leaflet-tile-pane > .leaflet-layer').forEach(capa => {
-        const imgs = [...capa.querySelectorAll('img.leaflet-tile')].filter(i => i.complete && i.naturalWidth);
-        if (!imgs.length) return;
-        const [tc, tx] = nou();
-        imgs.forEach(i => {
-            const r = i.getBoundingClientRect();
-            // +0.5 px tapa les juntes que deixa l'arrodoniment entre mosaics
-            try { tx.drawImage(i, r.left - R.left, r.top - R.top, r.width + .5, r.height + .5); } catch (e) {}
-        });
-        if (!_pkmCapaNeta(tc)) { perdudes++; return; }
-        cx.save(); cx.setTransform(1, 0, 0, 1, 0, 0);
-        cx.globalAlpha = parseFloat(getComputedStyle(capa).opacity) || 1;
-        cx.drawImage(tc, 0, 0); cx.restore();
+function _pkmCarregaImg(url) {
+    return new Promise(ok => {
+        const i = new Image(); i.crossOrigin = 'anonymous';
+        const t = setTimeout(() => ok(null), 9000);
+        i.onload = () => { clearTimeout(t); ok(i); }; i.onerror = () => { clearTimeout(t); ok(null); };
+        i.src = url;
     });
+}
+/* Capes de mosaics visibles ara mateix, de baix a dalt */
+function _pkmCapesVisibles() {
+    const out = [];
+    const afegeix = l => { if (l instanceof L.TileLayer) out.push(l); else if (l && l.eachLayer) l.eachLayer(afegeix); };
+    afegeix(pkmCapes && pkmCapes[pkmCapaActual]);
+    if (pkmMucVisible && pkmMucTileLayer) out.push(pkmMucTileLayer);
+    return out;
+}
+/* Mesura visible ara mateix al mapa (distància o superfície), per dibuixar-la a la imatge */
+function _pkmMesuraActual() {
+    const fmt = d => d >= 1000 ? `${(d / 1000).toFixed(2)} km` : `${Math.round(d)} m`;
+    if (pkmAmidPunts.length >= 1 && (pkmAmidamentActiu || pkmAmidLayer)) {
+        let d = 0; for (let i = 1; i < pkmAmidPunts.length; i++) d += pkmAmidPunts[i - 1].distanceTo(pkmAmidPunts[i]);
+        return { tipus: 'dist', punts: pkmAmidPunts.slice(), tancat: false, color: '#f59e0b', txtCol: '#e37400',
+                 total: pkmAmidPunts.length >= 2 ? `Distància ${fmt(d)}` : '', fmt };
+    }
+    if (pkmAreaPunts.length >= 1 && (pkmAreaActiu || pkmAreaLayer)) {
+        const a = pkmAreaPunts.length >= 3 ? pkmCalcArea(pkmAreaPunts) : 0;
+        return { tipus: 'area', punts: pkmAreaPunts.slice(), tancat: pkmAreaPunts.length >= 3, color: '#c084fc', txtCol: '#8e24aa',
+                 total: a ? `Superfície ${a >= 10000 ? (a / 10000).toFixed(2).replace('.', ',') + ' ha' : Math.round(a).toLocaleString('ca-ES') + ' m²'}` : '', fmt, area: a };
+    }
+    return null;
+}
+function _pkmXip(cx, x, y, text, col, fons) {
+    cx.font = '700 11.5px Barlow, sans-serif';
+    const w = cx.measureText(text).width + 14, h = 20;
+    cx.save(); cx.shadowColor = 'rgba(0,0,0,.35)'; cx.shadowBlur = 4; cx.shadowOffsetY = 1;
+    _pkmRodo(cx, x - w / 2, y - h / 2, w, h, 10); cx.fillStyle = fons || '#fff'; cx.fill(); cx.restore();
+    cx.fillStyle = col; cx.textAlign = 'center'; cx.textBaseline = 'middle'; cx.fillText(text, x, y + .5); cx.textAlign = 'left';
+}
 
+async function pkmGenerarImatge(orient) {
+    const mes = _pkmMesuraActual();
+    if (!pkmMap || (!pkmUltimResultat && !mes)) return;
+    orient = orient || _pkmImgOrient();
+    try { localStorage.setItem('pkm_img_orient', orient); } catch (e) {}
+    document.querySelectorAll('.pkm-img-or').forEach(b => b.setAttribute('aria-pressed', b.dataset.or === orient ? 'true' : 'false'));
+    const modal = document.getElementById('pkmImgModal');
+    modal.hidden = false; modal.classList.add('carregant');
+
+    const res = pkmUltimResultat;
+    const pinLL = pkmDragPin.getLatLng();
+    const pkTxt = res ? `${res.km}+${String(res.m).padStart(3, '0')}` : '';
+    const [W, Htot] = PKM_IMG_MIDES[orient], ESC = 2;
     await (document.fonts?.load('800 40px "Barlow Condensed"').catch(() => {}));
 
-    // 2) Pin
-    const pin = pkmMap.latLngToContainerPoint(pkmDragPin.getLatLng());
-    const pinDins = pin.x >= 0 && pin.x <= W && pin.y >= 0 && pin.y <= H;
-    if (pinDins) {
-        cx.save(); cx.translate(pin.x - 16, pin.y - 42);
+    /* Peu de foto net: carretera i PK (i el total de la mesura si n'hi ha), i a sota l'autoria en petit */
+    const autoria = [pkmCapaActual === 'mapa' ? '© OpenStreetMap' : '© Esri', pkmMucVisible ? 'MUC © Generalitat de Catalunya' : ''].filter(Boolean).join(' · ');
+    const PAD = 14, hPeu = 62;
+    const H = Htot - hPeu;
+
+    const cv = document.createElement('canvas'); cv.width = W * ESC; cv.height = Htot * ESC;
+    const cx = cv.getContext('2d'); cx.scale(ESC, ESC);
+    cx.fillStyle = '#d9dde3'; cx.fillRect(0, 0, W, H);
+
+    /* 1) Enquadrament: centrat al pin; si hi ha una mesura, que hi càpiguen la mesura i el pin */
+    const punts = (mes ? mes.punts : []).concat(res ? [pinLL] : []);
+    let z = Math.round(pkmMap.getZoom()), c = pkmMap.project(pinLL, z);
+    if (mes) {
+        const MARGE = 46;
+        for (; ; z--) {
+            const b = L.bounds(punts.map(p => pkmMap.project(p, z)));
+            if ((b.max.x - b.min.x <= W - 2 * MARGE && b.max.y - b.min.y <= H - 2 * MARGE) || z <= 3) { c = b.getCenter(); break; }
+        }
+    }
+    const x0 = Math.round(c.x - W / 2), y0 = Math.round(c.y - H / 2);   // enters: sense juntes entre mosaics
+    const aPx = ll => { const q = pkmMap.project(ll, z); return { x: q.x - x0, y: q.y - y0 }; };
+    let perdudes = 0;
+    for (const capa of _pkmCapesVisibles()) {
+        const o = capa.options, tz = Math.min(z, o.maxNativeZoom ?? o.maxZoom ?? z), f = 2 ** (z - tz), ts = 256 * f;
+        const peticions = [];
+        for (let ty = Math.floor(y0 / ts); ty <= Math.floor((y0 + H) / ts); ty++)
+            for (let tx = Math.floor(x0 / ts); tx <= Math.floor((x0 + W) / ts); tx++) {
+                const coords = L.point(tx, ty); coords.z = tz;
+                const url = capa instanceof L.TileLayer.WMS ? capa.getTileUrl(coords)
+                    : L.Util.template(capa._url, L.extend({}, o, { s: (o.subdomains || 'abc')[Math.abs(tx + ty) % (o.subdomains || 'abc').length], x: tx, y: ty, z: tz, r: '' }));
+                peticions.push(_pkmCarregaImg(url).then(img => ({ img, tx, ty })));
+            }
+        const tiles = await Promise.all(peticions);
+        if (tiles.some(t => !t.img)) perdudes++;
+        cx.save(); cx.beginPath(); cx.rect(0, 0, W, H); cx.clip();
+        cx.globalAlpha = o.opacity ?? 1;
+        tiles.forEach(({ img, tx, ty }) => { if (img) cx.drawImage(img, tx * ts - x0, ty * ts - y0, ts, ts); });
+        cx.restore();
+    }
+
+    /* 2) Mesura: línia o polígon, punts i xips amb les mides, com al mapa */
+    if (mes) {
+        const P = mes.punts.map(aPx);
+        cx.save(); cx.beginPath(); cx.rect(0, 0, W, H); cx.clip();
+        if (P.length >= 2) {
+            cx.beginPath(); P.forEach((q, i) => i ? cx.lineTo(q.x, q.y) : cx.moveTo(q.x, q.y));
+            if (mes.tancat) { cx.closePath(); cx.fillStyle = 'rgba(192,132,252,.18)'; cx.fill(); }
+            cx.strokeStyle = mes.color; cx.lineWidth = mes.tipus === 'dist' ? 3 : 2.5;
+            cx.setLineDash(mes.tipus === 'dist' ? [8, 5] : []); cx.stroke(); cx.setLineDash([]);
+        }
+        P.forEach(q => {
+            cx.beginPath(); cx.arc(q.x, q.y, 6, 0, Math.PI * 2); cx.fillStyle = mes.color; cx.fill();
+            cx.lineWidth = 2; cx.strokeStyle = '#fff'; cx.stroke();
+        });
+        const n = mes.tancat ? P.length : P.length - 1;
+        for (let i = 0; i < n; i++) {
+            const a = P[i], b = P[(i + 1) % P.length], A = mes.punts[i], B = mes.punts[(i + 1) % P.length];
+            let dx = b.x - a.x, dy = b.y - a.y; const l = Math.hypot(dx, dy) || 1; dx /= l; dy /= l;
+            let px = -dy, py = dx; if (py > 0) { px = -px; py = -py; }
+            _pkmXip(cx, (a.x + b.x) / 2 + px * 18, (a.y + b.y) / 2 + py * 18, mes.fmt(A.distanceTo(B)), mes.txtCol);
+        }
+        if (mes.tancat) {
+            const cc = P.reduce((s, q) => ({ x: s.x + q.x / P.length, y: s.y + q.y / P.length }), { x: 0, y: 0 });
+            _pkmXip(cx, cc.x, cc.y, mes.total.replace('Superfície ', ''), '#fff', '#8e24aa');
+        }
+        cx.restore();
+    }
+
+    /* 3) Pin (si hi ha PK) */
+    if (res) {
+        const q = aPx(pinLL);
+        cx.save(); cx.translate(q.x - 16, q.y - 42);
         cx.shadowColor = 'rgba(0,0,0,.45)'; cx.shadowBlur = 6; cx.shadowOffsetY = 2;
         const p = new Path2D(PKM_PIN_PATH);
         cx.fillStyle = '#c60c30'; cx.fill(p);
@@ -16269,55 +16379,42 @@ async function pkmGenerarImatge() {
         cx.restore();
     }
 
-    // 3) Carretera i PK: placa amb el color de la carretera + PK, en una etiqueta blanca
-    const col = (typeof pdColorDe === 'function' && pdColorDe(carretera)) || null;
-    const fp = '800 21px "Barlow Condensed", sans-serif', fk = '800 30px "Barlow Condensed", sans-serif';
-    cx.font = fp; const wPl = cx.measureText(carretera).width + 20;
-    cx.font = fk; const wPkLbl = (cx.font = '700 17px "Barlow Condensed", sans-serif', cx.measureText('PK').width);
-    cx.font = fk; const wPk = cx.measureText(pkTxt).width;
-    const hE = 48, wE = 10 + wPl + 12 + wPkLbl + 6 + wPk + 14;
-    let ex = 12, ey = 12, punta = false;
-    if (pinDins) {   // a sobre del pin, amb punta; si no hi cap, a la cantonada
-        const x = Math.round(pin.x - wE / 2), y = Math.round(pin.y - 42 - 14 - hE);
-        if (y >= 8) { ex = Math.min(Math.max(8, x), W - wE - 8); ey = y; punta = true; }
+    /* 4) Peu de foto */
+    cx.fillStyle = '#ffffff'; cx.fillRect(0, H, W, hPeu);
+    cx.fillStyle = '#c60c30'; cx.fillRect(0, H, W, 2);
+    const yM = H + 24;   // línia central de la fila principal
+    cx.textBaseline = 'middle';
+    if (res) {
+        const col = (typeof pdColorDe === 'function' && pdColorDe(res.carretera)) || null;
+        cx.font = '800 17px "Barlow Condensed", sans-serif'; const wPl = cx.measureText(res.carretera).width + 16;
+        _pkmRodo(cx, PAD, yM - 12, wPl, 24, 4);
+        cx.fillStyle = col ? col.bg : '#f8fafc'; cx.fill(); cx.lineWidth = 1.2; cx.strokeStyle = col ? col.bg : '#9aa0a6'; cx.stroke();
+        cx.fillStyle = col ? col.fg : '#111827'; cx.fillText(res.carretera, PAD + 8, yM + 1);
+        let xt = PAD + wPl + 10;
+        cx.font = '700 14px "Barlow Condensed", sans-serif'; cx.fillStyle = '#5f6368'; cx.fillText('PK', xt, yM + 1);
+        xt += cx.measureText('PK').width + 5;
+        cx.font = '800 25px "Barlow Condensed", sans-serif'; cx.fillStyle = '#1f2328'; cx.fillText(pkTxt, xt, yM);
     }
-    cx.save();
-    cx.shadowColor = 'rgba(0,0,0,.35)'; cx.shadowBlur = 10; cx.shadowOffsetY = 3;
-    cx.fillStyle = '#fff'; _pkmRodo(cx, ex, ey, wE, hE, 12); cx.fill();
-    if (punta) {
-        const px = Math.min(Math.max(ex + 16, pin.x), ex + wE - 16);
-        cx.beginPath(); cx.moveTo(px - 8, ey + hE - 1); cx.lineTo(px, ey + hE + 9); cx.lineTo(px + 8, ey + hE - 1); cx.closePath(); cx.fill();
+    if (mes && mes.total) {   // total de la mesura: a la dreta, o sol si no hi ha PK
+        cx.font = '800 20px "Barlow Condensed", sans-serif'; cx.fillStyle = mes.txtCol;
+        if (res) { cx.textAlign = 'right'; cx.fillText(mes.total, W - PAD, yM + 1); cx.textAlign = 'left'; }
+        else cx.fillText(mes.total, PAD, yM + 1);
     }
-    cx.restore();
-    // placa
-    const plX = ex + 10, plY = ey + 10, plH = hE - 20;
-    _pkmRodo(cx, plX, plY, wPl, plH, 5);
-    cx.fillStyle = col ? col.bg : '#f8fafc'; cx.fill();
-    cx.lineWidth = 1.5; cx.strokeStyle = col ? col.bg : '#9aa0a6'; cx.stroke();
-    cx.font = fp; cx.textBaseline = 'middle'; cx.fillStyle = col ? col.fg : '#111827';
-    cx.fillText(carretera, plX + 10, plY + plH / 2 + 1);
-    // PK
-    let tx0 = plX + wPl + 12;
-    cx.font = '700 17px "Barlow Condensed", sans-serif'; cx.fillStyle = '#5f6368'; cx.fillText('PK', tx0, ey + hE / 2 + 2);
-    tx0 += wPkLbl + 6;
-    cx.font = fk; cx.fillStyle = '#1f2328'; cx.fillText(pkTxt, tx0, ey + hE / 2 + 1);
-
-    // 4) Autoria del mapa (l'exigeixen Esri, OpenStreetMap i el MUC)
-    const autoria = [pkmCapaActual === 'mapa' ? '© OpenStreetMap' : '© Esri', pkmMucVisible ? 'MUC © Generalitat de Catalunya' : ''].filter(Boolean).join(' · ');
-    cx.font = '500 10px Barlow, sans-serif'; const wa = cx.measureText(autoria).width + 10;
-    cx.fillStyle = 'rgba(255,255,255,.7)'; cx.fillRect(W - wa, H - 16, wa, 16);
-    cx.fillStyle = '#3c4043'; cx.textBaseline = 'middle'; cx.fillText(autoria, W - wa + 5, H - 8);
+    // autoria: la imatge i el mapa (Esri, OpenStreetMap i el MUC ho demanen)
+    cx.font = '500 9.5px Barlow, sans-serif'; cx.fillStyle = '#80868b';
+    cx.fillText('Imatge generada per DataCamp ©', PAD, H + 50);
+    cx.textAlign = 'right'; cx.fillText(autoria, W - PAD, H + 50); cx.textAlign = 'left';
 
     pkmImgBlob = await new Promise(r => cv.toBlob(r, 'image/png'));
-    if (!pkmImgBlob) { showToast('No s\'ha pogut crear la imatge', 'err'); return; }
-    pkmImgNom = `PK_${carretera}_${pkTxt}.png`.replace(/[^\w.+-]/g, '_');
+    modal.classList.remove('carregant');
+    if (!pkmImgBlob) { pkmTancarImatge(); showToast('No s\'ha pogut crear la captura', 'err'); return; }
+    pkmImgNom = (res ? `PK_${res.carretera}_${pkTxt}` : `Mesura_${mes.tipus === 'dist' ? 'distancia' : 'superficie'}`).replace(/[^\w.+-]/g, '_') + '.png';
     if (pkmImgUrl) URL.revokeObjectURL(pkmImgUrl);
     pkmImgUrl = URL.createObjectURL(pkmImgBlob);
     document.getElementById('pkmImgPrev').src = pkmImgUrl;
     const avis = document.getElementById('pkmImgAvis');
     avis.hidden = !perdudes;
-    avis.textContent = perdudes ? 'Una part del mapa no s\'ha pogut afegir a la imatge (el servidor no ho permet). Torna-ho a provar amb connexió.' : '';
-    document.getElementById('pkmImgModal').hidden = false;
+    avis.textContent = perdudes ? 'Una part del mapa no s\'ha pogut afegir a la imatge. Torna-ho a provar amb connexió.' : '';
 }
 function pkmTancarImatge() { const m = document.getElementById('pkmImgModal'); if (m) m.hidden = true; }
 async function pkmCompartirImatge() {
@@ -16332,7 +16429,7 @@ function pkmDesarImatge() {
     if (!pkmImgUrl) return;
     const a = document.createElement('a'); a.href = pkmImgUrl; a.download = pkmImgNom;
     document.body.appendChild(a); a.click(); a.remove();
-    showToast('💾 Imatge desada a Baixades', 'ok', 2200);
+    showToast('💾 Captura desada a Baixades', 'ok', 2200);
 }
 
 /* ── GPS centrar ───────────────────────────────────────── */
