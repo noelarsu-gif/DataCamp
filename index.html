@@ -3769,17 +3769,20 @@ input:checked + .slider:before { transform: translateX(20px); }
 .pkm-screen {
     position: relative; width: 100%; height: 100%; overflow: hidden; padding: 0 !important;
     background: #0b1220;
+}
+/* Colors del mapa: també per a la finestra de captura, que es mou fora de la pantalla */
+.pkm-screen, .pkm-img-modal {
     --pk-s: #ffffff; --pk-s2: #f1f3f4; --pk-t: #1f2328; --pk-t2: #5f6368; --pk-b: rgba(60,64,67,.14);
     --pk-sh: 0 1px 2px rgba(60,64,67,.3), 0 2px 6px 2px rgba(60,64,67,.15);
     --pk-acc: var(--primary, #c60c30); --pk-on: #ffffff;
     --pk-dist: #e37400; --pk-area: #8e24aa;
     --pk-pad: 12px; --pkm-dock: 90px;
 }
-html[data-theme="dark"] .pkm-screen {
+html[data-theme="dark"] .pkm-screen, html[data-theme="dark"] .pkm-img-modal {
     --pk-s: #1b2436; --pk-s2: #263149; --pk-t: #eef2f7; --pk-t2: #a5b0c2; --pk-b: rgba(255,255,255,.1);
     --pk-sh: 0 2px 10px rgba(0,0,0,.55); --pk-dist: #fbbf24; --pk-area: #d8b4fe;
 }
-html[data-theme="sunlight"] .pkm-screen {
+html[data-theme="sunlight"] .pkm-screen, html[data-theme="sunlight"] .pkm-img-modal {
     --pk-t: #000; --pk-t2: #1c1c1c; --pk-b: #000; --pk-sh: 0 0 0 2px #000; --pk-acc: #000;
 }
 #pkMapaContainer, #pkmMapMain { position: absolute; inset: 0; z-index: 1; }
@@ -3932,13 +3935,15 @@ html[data-theme="dark"] .pkm-ra-btn { color: #f8a5b5; }
     padding: 6px 4px; border-radius: 14px; font-size: .8rem; }
 .pkm-res-actions .pkm-ra-btn svg { width: 20px; height: 20px; }
 /* Imatge del mapa */
-.pkm-img-modal { position: fixed; inset: 0; z-index: 1200; display: flex; align-items: center; justify-content: center;
-    padding: 16px; background: rgba(8,12,20,.72); backdrop-filter: blur(3px); }
+.pkm-img-modal { position: fixed; inset: 0; z-index: 10020; display: flex; align-items: center; justify-content: center;
+    padding: max(16px, env(safe-area-inset-top)) 16px max(16px, env(safe-area-inset-bottom)); background: rgba(8,12,20,.72); backdrop-filter: blur(3px); }
 .pkm-img-modal[hidden] { display: none; }
-.pkm-img-box { width: 100%; max-width: 460px; max-height: 100%; display: flex; flex-direction: column; gap: 12px;
+.pkm-img-modal[data-or="h"] .pkm-img-box { max-width: 640px; }
+.pkm-img-box .pkm-pan-cap { margin: -4px -4px 0 4px; }
+.pkm-img-box { width: 100%; max-width: 460px; max-height: 100%; overflow-y: auto; display: flex; flex-direction: column; gap: 12px;
     background: var(--pk-s); color: var(--pk-t); border-radius: 20px; padding: 14px; box-shadow: 0 10px 40px rgba(0,0,0,.45); }
 .pkm-img-prev { position: relative; flex: 1; min-height: 0; display: flex; align-items: center; justify-content: center; border-radius: 12px; overflow: hidden; background: var(--pk-s2); }
-.pkm-img-prev img { display: block; max-width: 100%; max-height: 58vh; object-fit: contain; transition: opacity .2s; }
+.pkm-img-prev img { display: block; max-width: 100%; max-height: calc(100dvh - 300px); object-fit: contain; transition: opacity .2s; }
 .pkm-img-modal.carregant .pkm-img-prev img { opacity: .35; }
 .pkm-img-load { position: absolute; width: 34px; height: 34px; border-radius: 50%; border: 3px solid var(--pk-b); border-top-color: var(--pk-acc); animation: pkmGira .8s linear infinite; display: none; }
 .pkm-img-modal.carregant .pkm-img-load { display: block; }
@@ -16291,6 +16296,8 @@ async function pkmGenerarImatge(orient) {
     try { localStorage.setItem('pkm_img_orient', orient); } catch (e) {}
     document.querySelectorAll('.pkm-img-or').forEach(b => b.setAttribute('aria-pressed', b.dataset.or === orient ? 'true' : 'false'));
     const modal = document.getElementById('pkmImgModal');
+    modal.dataset.or = orient;
+    if (modal.parentNode !== document.body) document.body.appendChild(modal);   // per sobre de la barra de baix
     modal.hidden = false; modal.classList.add('carregant');
 
     const res = pkmUltimResultat;
